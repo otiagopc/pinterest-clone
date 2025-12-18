@@ -6,6 +6,9 @@ import { ToastProvider } from "../context/ToastContext";
 
 export const metadata = {
     title: "Pinterest Clone",
+    icons: {
+        icon: "logo-pinterest.png",
+    },
     description: "Clone do Pinterest com Next.js",
 };
 
