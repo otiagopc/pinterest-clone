@@ -1,6 +1,6 @@
 const TITLES = ["idea", "aesthetic", "art", "inspiration", "icon", "drawing", "sketch", "concept art", "manga",
     "fanart", "digital art", "painting", "illustration", "design", "character", "character design", "portrait",];
-const IMAGES = Array.from({ length: 44 }, (_, i) => `img-${i + 1}.jpg`);
+const IMAGES = Array.from({ length: 45 }, (_, i) => `img-${i + 1}.jpg`);
 
 const createPin = () => {
     const pin = document.createElement("div");
