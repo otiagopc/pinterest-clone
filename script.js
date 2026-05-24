@@ -3,35 +3,80 @@
    ========================================================================== */
 
 /// ==================== 1. CONFIGURAÇÕES & DADOS SEMENTE ====================
-const DEFAULT_UNIVERSES = ["COLD SKETCHES", "MIDNIGHT RADIO", "LO-FI DIARIES", "ANALOG DREAMS", "CHROMATIC PHASES", "NET ARCHIVES"];
+const DEFAULT_UNIVERSES = ["COLD SKETCHES", "MIDNIGHT RADIO", "LO-FI DIARIES", "ANALOG DREAMS", "NET ARCHIVES", "STATIC ECHOES"];
 const TYPE_TO_UNIVERSE = {
   image: "COLD SKETCHES",
   audio: "MIDNIGHT RADIO",
   text: "LO-FI DIARIES",
   video: "ANALOG DREAMS",
-  palette: "CHROMATIC PHASES",
+  static: "STATIC ECHOES",
   link: "NET ARCHIVES"
 };
-const DEFAULT_VIBES = ["nostalgic", "lonely", "rain", "midnight", "dreamy", "noisy", "soft", "warm", "neon", "decay", "intimate", "melancholic"];
+
+function getUniverseForPin(type) {
+  return TYPE_TO_UNIVERSE[type] || "COLD SKETCHES";
+}
+const TYPE_SUBTYPES = {
+  image: ["polaroid", "collage"],
+  audio: ["voice", "upload"],
+  text: ["diary", "list"],
+  static: ["ascii", "synth", "crt"],
+  link: ["bookmark", "youtube"],
+  video: ["gif", "upload"]
+};
+const SUBTYPE_LABELS = {
+  polaroid: "Foto Polaroid Única [img]",
+  collage: "Colagem de Scrapbook (até 3 imgs) [colg]",
+  ascii: "Arte ASCII Monospace [txt/art]",
+  synth: "Gerador Sintético Web Audio [aud]",
+  voice: "Gravar Nota de Voz (Microfone) [rec]",
+  upload: "Carregar Arquivo Local (MP3/WAV/MP4) [file]",
+  diary: "Nota de Diário datilografada [txt]",
+  list: "Lista de Tarefas interativa [list]",
+  swatch: "Paleta de 4 Cores copiável [swat]",
+  gradient: "Degradê de 2 Cores [grad]",
+  bookmark: "Link de Referência clássico [link]",
+  youtube: "Vídeo do YouTube incorporado [yt]",
+  crt: "Osciloscópio CRT analógico [crt]",
+  gif: "GIF Animado em Loop [gif]"
+};
+const DEFAULT_VIBES = ["nostalgic", "lonely", "rain", "midnight", "dreamy", "noisy", "decay", "projeto-zine", "album-single"];
+
+// Fallbacks de imagens em formato SVG Data URL offline-first para o design system ink&static
+const SVG_PLACEHOLDER = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'><rect width='100%' height='100%' fill='%23151717'/><line x1='0' y1='0' x2='400' y2='400' stroke='%232b2e2e' stroke-width='2'/><line x1='400' y1='0' x2='0' y2='400' stroke='%232b2e2e' stroke-width='2'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='14' fill='%23808383'>[REGISTRO_VISUAL]</text></svg>";
+
+const MOCK_IMG_ALBUM = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'><rect width='100%' height='100%' fill='%23151717'/><circle cx='200' cy='200' r='120' fill='none' stroke='%232b2e2e' stroke-width='8'/><circle cx='200' cy='200' r='90' fill='none' stroke='%23808383' stroke-width='2' stroke-dasharray='5,5'/><circle cx='200' cy='200' r='60' fill='none' stroke='%232b2e2e' stroke-width='4'/><circle cx='200' cy='200' r='20' fill='%23d1cdc4'/><text x='50%' y='90%' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='12' fill='%23808383'>[CAPA_DE_ALBUM_REG]</text></svg>";
+
+const MOCK_IMG_SKETCH = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'><rect width='100%' height='100%' fill='%23151717'/><path d='M 40,40 L 360,360 M 360,40 L 40,360' stroke='%232b2e2e' stroke-width='1'/><rect x='80' y='80' width='240' height='240' fill='none' stroke='%23808383' stroke-width='2' stroke-dasharray='10,5'/><text x='50%' y='90%' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='12' fill='%23SKETCH_DIGITALIZADO_09]</text></svg>";
+
+const MOCK_IMG_NIGHT = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'><rect width='100%' height='100%' fill='%23151717'/><circle cx='200' cy='200' r='140' fill='none' stroke='%232b2e2e' stroke-width='1'/><circle cx='200' cy='200' r='80' fill='none' stroke='%232b2e2e' stroke-width='1'/><line x1='200' y1='30' x2='200' y2='370' stroke='%232b2e2e' stroke-width='1'/><line x1='30' y1='200' x2='370' y2='200' stroke='%232b2e2e' stroke-width='1'/><path d='M 100,200 Q 150,50 200,200 T 300,200' fill='none' stroke='%23437d9f' stroke-width='3'/><text x='50%' y='90%' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='12' fill='%23808383'>[CENA_NOTURNA_CRT]</text></svg>";
+
+const COLLAGE_PLACEHOLDERS = [
+  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'><rect width='100%' height='100%' fill='%23151717'/><line x1='10' y1='10' x2='190' y2='190' stroke='%232b2e2e' stroke-width='1'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='10' fill='%23808383'>[COLAGEM_01]</text></svg>",
+  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'><rect width='100%' height='100%' fill='%231d2118'/><circle cx='100' cy='100' r='50' fill='none' stroke='%23313829' stroke-width='1'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='10' fill='%23808383'>[COLAGEM_02]</text></svg>",
+  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'><rect width='100%' height='100%' fill='%23101c23'/><rect x='40' y='40' width='120' height='120' fill='none' stroke='%231c303c' stroke-width='1'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='10' fill='%23808383'>[COLAGEM_03]</text></svg>"
+];
 
 const MOCK_PINS = [
   {
     id: "reg-1",
     title: "Capa do Álbum Inacabado",
     type: "image",
+    subtype: "polaroid",
     universe: "COLD SKETCHES",
     status: "em progresso",
     favorite: true,
     vibes: ["midnight", "noisy", "decay"],
-    imageUrl: "imgs/img-18.jpg",
+    imageUrl: MOCK_IMG_ALBUM,
     description: "Estudo visual para o single de estreia. Textura granulada e cores lavadas para refletir a sonoridade lo-fi. Foto tirada em uma câmera analógica de rolo antigo com defeito de revelação.",
     createdAt: "2026-05-18T23:12:00-03:00"
   },
   {
     id: "reg-2",
     title: "Midnight Rain Rhodes",
-    type: "audio",
-    universe: "MIDNIGHT RADIO",
+    type: "static",
+    subtype: "synth",
+    universe: "STATIC ECHOES",
     status: "em progresso",
     favorite: false,
     vibes: ["rain", "lonely", "melancholic"],
@@ -44,6 +89,7 @@ const MOCK_PINS = [
     id: "reg-3",
     title: "Rascunho de Letra - Eco do Silêncio",
     type: "text",
+    subtype: "diary",
     universe: "LO-FI DIARIES",
     status: "ideia",
     favorite: false,
@@ -55,19 +101,21 @@ const MOCK_PINS = [
   {
     id: "reg-4",
     title: "Atmosfera Cromática Inverno",
-    type: "palette",
-    universe: "CHROMATIC PHASES",
+    type: "static",
+    subtype: "ascii",
+    universe: "STATIC ECHOES",
     status: "finalizado",
     favorite: true,
     vibes: ["decay", "melancholic"],
-    paletteColors: ["#12150e", "#313829", "#72825b", "#f5f4ef"],
-    description: "Combinação cromática extraída das fotos tiradas no inverno passado na serra. Ideal para dar identidade às artes digitais do projeto Cold Sketches.",
+    asciiContent: " [■] #12150E \n [■] #313829 \n [■] #72825B \n [■] #F5F4EF ",
+    description: "Paleta cromática convertida em representação monospace com as cores extraídas do inverno.",
     createdAt: "2026-05-15T10:15:00-03:00"
   },
   {
     id: "reg-5",
     title: "Inspiração Estética: Tumblr de Arquivo",
     type: "link",
+    subtype: "bookmark",
     universe: "NET ARCHIVES",
     status: "ideia",
     favorite: false,
@@ -80,8 +128,9 @@ const MOCK_PINS = [
   {
     id: "reg-6",
     title: "Oscilador CRT Estático",
-    type: "video",
-    universe: "ANALOG DREAMS",
+    type: "static",
+    subtype: "crt",
+    universe: "STATIC ECHOES",
     status: "em progresso",
     favorite: false,
     vibes: ["noisy", "neon"],
@@ -94,19 +143,21 @@ const MOCK_PINS = [
     id: "reg-7",
     title: "Ilustração Digitalizada #09",
     type: "image",
+    subtype: "polaroid",
     universe: "COLD SKETCHES",
     status: "em progresso",
     favorite: false,
     vibes: ["lonely", "soft", "decay"],
-    imageUrl: "imgs/img-22.jpg",
+    imageUrl: MOCK_IMG_SKETCH,
     description: "Sketch de caneta digitalizado e levemente dessaturado. Expressa a solidão urbana e sensação analógica digital que procuro nessa era.",
     createdAt: "2026-05-21T11:40:00-03:00"
   },
   {
     id: "reg-8",
     title: "Lofi Beat Inacabado #12",
-    type: "audio",
-    universe: "MIDNIGHT RADIO",
+    type: "static",
+    subtype: "synth",
+    universe: "STATIC ECHOES",
     status: "em progresso",
     favorite: true,
     vibes: ["warm", "dreamy"],
@@ -119,11 +170,12 @@ const MOCK_PINS = [
     id: "reg-9",
     title: "Cena Noturna da Cidade",
     type: "image",
+    subtype: "polaroid",
     universe: "COLD SKETCHES",
     status: "ideia",
     favorite: false,
     vibes: ["midnight", "neon", "rain"],
-    imageUrl: "imgs/img-34.jpg",
+    imageUrl: MOCK_IMG_NIGHT,
     description: "Referência visual de luzes de neon refletidas na calçada molhada durante a chuva de ontem à noite. Inspiração para textura.",
     createdAt: "2026-05-23T19:00:00-03:00"
   }
@@ -133,6 +185,7 @@ const MOCK_PINS = [
 let state = {
   pins: [],
   universes: [],
+  collections: [],
   filters: {
     search: "",
     universe: "all",
@@ -146,6 +199,472 @@ let state = {
   currentSynth: null,
   externalAudio: null
 };
+
+// ==================== DATABASE AUXILIAR: INDEXEDDB (MediaStorage) ====================
+class MediaStorage {
+  constructor() {
+    this.dbName = "creative_archive_media";
+    this.storeName = "assets";
+    this.db = null;
+  }
+
+  init() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open(this.dbName, 1);
+
+      request.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(this.storeName)) {
+          db.createObjectStore(this.storeName);
+        }
+      };
+
+      request.onsuccess = (e) => {
+        this.db = e.target.result;
+        resolve(this.db);
+      };
+
+      request.onerror = (e) => {
+        console.error("IndexedDB opening failed:", e.target.error);
+        reject(e.target.error);
+      };
+    });
+  }
+
+  saveMedia(file) {
+    return new Promise((resolve, reject) => {
+      if (!this.db) {
+        reject("Database not initialized");
+        return;
+      }
+      const key = `file-${Date.now()}-${Math.floor(Math.random() * 100000)}`;
+      const transaction = this.db.transaction([this.storeName], "readwrite");
+      const store = transaction.objectStore(this.storeName);
+      const request = store.put(file, key);
+
+      request.onsuccess = () => {
+        resolve(key);
+      };
+
+      request.onerror = (e) => {
+        reject(e.target.error);
+      };
+    });
+  }
+
+  getMedia(key) {
+    return new Promise((resolve, reject) => {
+      if (!this.db) {
+        reject("Database not initialized");
+        return;
+      }
+      const transaction = this.db.transaction([this.storeName], "readonly");
+      const store = transaction.objectStore(this.storeName);
+      const request = store.get(key);
+
+      request.onsuccess = (e) => {
+        resolve(e.target.result); // Returns the Blob
+      };
+
+      request.onerror = (e) => {
+        reject(e.target.error);
+      };
+    });
+  }
+
+  deleteMedia(key) {
+    return new Promise((resolve, reject) => {
+      if (!this.db) {
+        reject("Database not initialized");
+        return;
+      }
+      const transaction = this.db.transaction([this.storeName], "readwrite");
+      const store = transaction.objectStore(this.storeName);
+      const request = store.delete(key);
+
+      request.onsuccess = () => {
+        resolve();
+      };
+
+      request.onerror = (e) => {
+        reject(e.target.error);
+      };
+    });
+  }
+}
+
+const mediaStorage = new MediaStorage();
+
+// Helper para resolver src locais ou normais de forma assíncrona e transparente
+function resolveMediaSrc(srcString, element, property = "src") {
+  if (!srcString) return;
+
+  if (srcString.startsWith("db://")) {
+    const dbKey = srcString.replace("db://", "");
+    mediaStorage.getMedia(dbKey).then(blob => {
+      if (blob) {
+        const objectURL = URL.createObjectURL(blob);
+        element[property] = objectURL;
+      } else {
+        console.warn("Blob not found for key:", dbKey);
+      }
+    }).catch(err => {
+      console.error("Failed to load local media blob:", err);
+    });
+  } else {
+    element[property] = srcString;
+  }
+}
+
+// Helpers para Subtipos
+function getDefaultSubtype(type) {
+  switch (type) {
+    case "image": return "polaroid";
+    case "audio": return "synth";
+    case "text": return "diary";
+    case "palette": return "swatch";
+    case "link": return "bookmark";
+    case "video": return "crt";
+    default: return "";
+  }
+}
+
+function getYouTubeEmbedUrl(url) {
+  if (!url) return "";
+  let videoId = "";
+  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+  const match = url.match(regExp);
+  if (match && match[2].length === 11) {
+    videoId = match[2];
+  }
+  return videoId ? `https://www.youtube-nocookie.com/embed/${videoId}` : "";
+}
+
+// Lógica de Drag & Drop
+function setupDragDropZone(zoneId, inputId, previewId) {
+  const zone = document.getElementById(zoneId);
+  const input = document.getElementById(inputId);
+  const preview = document.getElementById(previewId);
+  if (!zone || !input) return;
+
+  // Parar propagação para evitar loops de clique infinitos devido ao aninhamento
+  input.onclick = (e) => {
+    e.stopPropagation();
+  };
+
+  zone.onclick = () => {
+    input.click();
+  };
+
+  zone.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    zone.classList.add("drag-over");
+  });
+
+  zone.addEventListener("dragleave", () => {
+    zone.classList.remove("drag-over");
+  });
+
+  zone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    zone.classList.remove("drag-over");
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      const file = e.dataTransfer.files[0];
+      handleFileSelected(file, input, preview);
+    }
+  });
+
+  input.onchange = () => {
+    if (input.files && input.files.length > 0) {
+      handleFileSelected(input.files[0], input, preview);
+    }
+  };
+}
+
+function handleFileSelected(file, input, previewElement) {
+  if (!file) return;
+
+  if (previewElement) {
+    previewElement.style.display = "block";
+    previewElement.innerHTML = `<span>Carregando arquivo...</span>`;
+  }
+
+  mediaStorage.saveMedia(file).then(key => {
+    const dbUrl = "db://" + key;
+    input.dataset.dbUrl = dbUrl;
+
+    if (previewElement) {
+      previewElement.innerHTML = "";
+      if (file.type.startsWith("image/")) {
+        const img = document.createElement("img");
+        img.src = URL.createObjectURL(file);
+        img.alt = file.name;
+        previewElement.appendChild(img);
+      } else if (file.type.startsWith("audio/")) {
+        previewElement.innerHTML = `<span style="color:var(--accent-color);">[ÁUDIO PRONTO: ${limitString(file.name, 25)}]</span>`;
+      } else if (file.type.startsWith("video/") || file.name.endsWith(".gif")) {
+        previewElement.innerHTML = `<span style="color:var(--accent-color);">[MÍDIA PRONTA: ${limitString(file.name, 25)}]</span>`;
+      } else {
+        previewElement.innerHTML = `<span>[CARREGADO: ${limitString(file.name, 25)}]</span>`;
+      }
+    }
+  }).catch(err => {
+    console.error("Erro ao salvar arquivo no IndexedDB:", err);
+    if (previewElement) {
+      previewElement.innerHTML = `<span style="color:var(--heart-active);">Erro ao carregar</span>`;
+    }
+  });
+}
+
+function setupAllDragDropZones() {
+  setupDragDropZone("imageSingleDropZone", "imageSingleFileInput", "imageSinglePreview");
+  setupDragDropZone("collageDropZone1", "collageFileInput1", "collagePreview1");
+  setupDragDropZone("collageDropZone2", "collageFileInput2", "collagePreview2");
+  setupDragDropZone("collageDropZone3", "collageFileInput3", "collagePreview3");
+  setupDragDropZone("audioDropZone", "audioFileInput", "audioPreview");
+  setupDragDropZone("videoDropZone", "videoFileInput", "videoPreview");
+}
+
+function setupEditDragDropZones(pin) {
+  const subtype = pin.subtype || getDefaultSubtype(pin.type);
+
+  if (pin.type === "image") {
+    if (subtype === "polaroid") {
+      setupDragDropZone("editImageSingleDropZone", "editImageSingleFileInput", "editImageSinglePreview");
+      if (pin.imageUrl) {
+        const preview = document.getElementById("editImageSinglePreview");
+        if (preview) {
+          preview.style.display = "block";
+          if (pin.imageUrl.startsWith("db://")) {
+            const dbKey = pin.imageUrl.replace("db://", "");
+            mediaStorage.getMedia(dbKey).then(blob => {
+              if (blob) preview.innerHTML = `<img src="${URL.createObjectURL(blob)}" alt="Preview">`;
+            });
+          } else {
+            preview.innerHTML = `<img src="${pin.imageUrl}" alt="Preview">`;
+          }
+        }
+      }
+    } else if (subtype === "collage") {
+      const urls = pin.collageUrls || [];
+      for (let i = 1; i <= 3; i++) {
+        setupDragDropZone(`editCollageDropZone${i}`, `editCollageFileInput${i}`, `editCollagePreview${i}`);
+        if (urls[i - 1]) {
+          const preview = document.getElementById(`editCollagePreview${i}`);
+          if (preview) {
+            preview.style.display = "block";
+            const url = urls[i - 1];
+            if (url.startsWith("db://")) {
+              const dbKey = url.replace("db://", "");
+              mediaStorage.getMedia(dbKey).then(blob => {
+                if (blob) preview.innerHTML = `<img src="${URL.createObjectURL(blob)}" alt="Preview">`;
+              });
+            } else {
+              preview.innerHTML = `<img src="${url}" alt="Preview">`;
+            }
+          }
+        }
+      }
+    }
+  } else if (pin.type === "audio") {
+    if (subtype === "upload") {
+      setupDragDropZone("editAudioDropZone", "editAudioFileInput", "editAudioPreview");
+      if (pin.audioUrl) {
+        const preview = document.getElementById("editAudioPreview");
+        if (preview) {
+          preview.style.display = "block";
+          if (pin.audioUrl.startsWith("db://")) {
+            preview.innerHTML = `<span style="color:var(--accent-color);">[ÁUDIO SALVO]</span>`;
+          } else {
+            preview.innerHTML = `<span style="color:var(--accent-color);">[LINK DE ÁUDIO SALVO]</span>`;
+          }
+        }
+      }
+    } else if (subtype === "voice") {
+      setupEditVoiceRecorder();
+    }
+  } else if (pin.type === "video") {
+    if (subtype === "gif" || subtype === "upload") {
+      setupDragDropZone("editVideoDropZone", "editVideoFileInput", "editVideoPreview");
+      if (pin.videoUrl) {
+        const preview = document.getElementById("editVideoPreview");
+        if (preview) {
+          preview.style.display = "block";
+          if (pin.videoUrl.startsWith("db://")) {
+            preview.innerHTML = `<span style="color:var(--accent-color);">[MÍDIA SALVA]</span>`;
+          } else {
+            preview.innerHTML = `<span style="color:var(--accent-color);">[LINK DE MÍDIA SALVO]</span>`;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Lógica do Gravador de Voz
+let mediaRecorder = null;
+let audioChunks = [];
+let recordingInterval = null;
+let recordingSeconds = 0;
+const MAX_RECORDING_SECONDS = 15;
+
+function setupVoiceRecorder() {
+  const recBtn = document.getElementById("voiceRecBtn");
+  const statusDiv = document.getElementById("voiceRecStatus");
+  if (!recBtn) return;
+
+  recBtn.onclick = () => {
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+      stopRecording();
+    } else {
+      startRecording();
+    }
+  };
+
+  function startRecording() {
+    audioChunks = [];
+    recordingSeconds = 0;
+    statusDiv.textContent = "SOLICITANDO ACESSO AO MICROFONE...";
+
+    navigator.mediaDevices.getUserMedia({ audio: true })
+      .then(stream => {
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (event) => {
+          if (event.data && event.data.size > 0) {
+            audioChunks.push(event.data);
+          }
+        };
+
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach(track => track.stop());
+
+          const audioBlob = new Blob(audioChunks, { type: "audio/webm" });
+          statusDiv.textContent = "SALVANDO NO BANCO DE DADOS LOCAL...";
+          
+          mediaStorage.saveMedia(audioBlob).then(key => {
+            const dbUrl = "db://" + key;
+            document.getElementById("createAudioUrl").value = dbUrl;
+            statusDiv.innerHTML = `<span style="color:var(--accent-color);">[NOTA DE VOZ GRAVADA COM SUCESSO]</span>`;
+            recBtn.innerHTML = `[🎙️ GRAVAR NOTA DE VOZ]`;
+            recBtn.style.borderColor = "var(--border-color)";
+          }).catch(err => {
+            console.error("Erro ao salvar áudio gravado:", err);
+            statusDiv.textContent = "ERRO AO SALVAR ÁUDIO";
+            recBtn.innerHTML = `[🎙️ GRAVAR NOTA DE VOZ]`;
+          });
+        };
+
+        mediaRecorder.start();
+        recBtn.innerHTML = `<span class="voice-recording-dot"></span> [■ PARAR GRAVAÇÃO (0s)]`;
+        recBtn.style.borderColor = "var(--heart-active)";
+        statusDiv.textContent = "GRAVANDO... MÁXIMO 15 SEGUNDOS.";
+
+        recordingInterval = setInterval(() => {
+          recordingSeconds++;
+          recBtn.innerHTML = `<span class="voice-recording-dot"></span> [■ PARAR GRAVAÇÃO (${recordingSeconds}s)]`;
+          if (recordingSeconds >= MAX_RECORDING_SECONDS) {
+            stopRecording();
+          }
+        }, 1000);
+      })
+      .catch(err => {
+        console.error("Erro ao acessar microfone:", err);
+        statusDiv.textContent = "ACESSO NEGADO AO MICROFONE OU NÃO DISPONÍVEL";
+      });
+  }
+
+  function stopRecording() {
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+      mediaRecorder.stop();
+    }
+    if (recordingInterval) {
+      clearInterval(recordingInterval);
+      recordingInterval = null;
+    }
+  }
+}
+
+function setupEditVoiceRecorder() {
+  const recBtn = document.getElementById("editVoiceRecBtn");
+  const statusDiv = document.getElementById("editVoiceRecStatus");
+  if (!recBtn) return;
+
+  let editMediaRecorder = null;
+  let editAudioChunks = [];
+  let editRecordingInterval = null;
+  let editRecordingSeconds = 0;
+
+  recBtn.onclick = () => {
+    if (editMediaRecorder && editMediaRecorder.state === "recording") {
+      stopRecording();
+    } else {
+      startRecording();
+    }
+  };
+
+  function startRecording() {
+    editAudioChunks = [];
+    editRecordingSeconds = 0;
+    statusDiv.textContent = "SOLICITANDO ACESSO AO MICROFONE...";
+
+    navigator.mediaDevices.getUserMedia({ audio: true })
+      .then(stream => {
+        editMediaRecorder = new MediaRecorder(stream);
+        editMediaRecorder.ondataavailable = (event) => {
+          if (event.data && event.data.size > 0) {
+            editAudioChunks.push(event.data);
+          }
+        };
+
+        editMediaRecorder.onstop = () => {
+          stream.getTracks().forEach(track => track.stop());
+
+          const audioBlob = new Blob(editAudioChunks, { type: "audio/webm" });
+          statusDiv.textContent = "SALVANDO NO BANCO DE DADOS LOCAL...";
+          
+          mediaStorage.saveMedia(audioBlob).then(key => {
+            const dbUrl = "db://" + key;
+            document.getElementById("editAudioUrl").value = dbUrl;
+            statusDiv.innerHTML = `<span style="color:var(--accent-color);">[NOTA DE VOZ GRAVADA COM SUCESSO]</span>`;
+            recBtn.innerHTML = `[🎙️ GRAVAR NOTA DE VOZ]`;
+            recBtn.style.borderColor = "var(--border-color)";
+          }).catch(err => {
+            console.error("Erro ao salvar áudio gravado:", err);
+            statusDiv.textContent = "ERRO AO SALVAR ÁUDIO";
+            recBtn.innerHTML = `[🎙️ GRAVAR NOTA DE VOZ]`;
+          });
+        };
+
+        editMediaRecorder.start();
+        recBtn.innerHTML = `<span class="voice-recording-dot"></span> [■ PARAR GRAVAÇÃO (0s)]`;
+        recBtn.style.borderColor = "var(--heart-active)";
+        statusDiv.textContent = "GRAVANDO... MÁXIMO 15 SEGUNDOS.";
+
+        editRecordingInterval = setInterval(() => {
+          editRecordingSeconds++;
+          recBtn.innerHTML = `<span class="voice-recording-dot"></span> [■ PARAR GRAVAÇÃO (${editRecordingSeconds}s)]`;
+          if (editRecordingSeconds >= MAX_RECORDING_SECONDS) {
+            stopRecording();
+          }
+        }, 1000);
+      })
+      .catch(err => {
+        console.error("Erro ao acessar microfone:", err);
+        statusDiv.textContent = "ACESSO NEGADO AO MICROFONE OU NÃO DISPONÍVEL";
+      });
+  }
+
+  function stopRecording() {
+    if (editMediaRecorder && editMediaRecorder.state === "recording") {
+      editMediaRecorder.stop();
+    }
+    if (editRecordingInterval) {
+      clearInterval(editRecordingInterval);
+      editRecordingInterval = null;
+    }
+  }
+}
+
 
 // ==================== 3. SINTETIZADOR WEB AUDIO API ====================
 class RetroSynth {
@@ -511,61 +1030,115 @@ function initApp() {
     setTheme(storedTheme);
   }
 
-  // Universos são estáticos e fixos mapeados de forma 1:1 para tipos de arquivos
-  state.universes = [...DEFAULT_UNIVERSES];
+  // Inicializar IndexedDB para mídias
+  mediaStorage.init().then(() => {
+    // Universos são estáticos e fixos mapeados de forma 1:1 para tipos de arquivos
+    state.universes = [...DEFAULT_UNIVERSES];
 
-  const storedPins = localStorage.getItem("creative_archive_pins");
-  if (storedPins) {
-    state.pins = JSON.parse(storedPins);
-
-    // Migração automática de dados legados do localStorage
-    let migrated = false;
-    state.pins.forEach(pin => {
-      // 1. Migrar status legados
-      if (pin.status === "refinando") {
-        pin.status = "em progresso";
-        migrated = true;
-      } else if (pin.status === "pausado") {
-        pin.status = "arquivado";
-        migrated = true;
+    // Carregar coleções/vibes
+    const storedCollections = localStorage.getItem("creative_archive_collections");
+    if (storedCollections) {
+      state.collections = JSON.parse(storedCollections);
+    } else {
+      // Inicializar com coleções padrão
+      const initialSeed = ["nostalgic", "lonely", "rain", "midnight", "dreamy", "noisy", "decay", "projeto-zine", "album-single"];
+      const existingPinsVibes = new Set();
+      
+      // Ler vibes dos pins existentes se houver
+      const storedPinsData = localStorage.getItem("creative_archive_pins");
+      if (storedPinsData) {
+        try {
+          const pins = JSON.parse(storedPinsData);
+          pins.forEach(pin => {
+            if (pin.vibes && Array.isArray(pin.vibes)) {
+              pin.vibes.forEach(v => existingPinsVibes.add(v.trim().toLowerCase()));
+            }
+          });
+        } catch (e) {
+          console.error("Erro ao migrar vibes antigas", e);
+        }
+      } else {
+        MOCK_PINS.forEach(pin => {
+          if (pin.vibes) pin.vibes.forEach(v => existingPinsVibes.add(v.trim().toLowerCase()));
+        });
       }
 
-      // 2. Sincronizar universos de acordo com o tipo
-      const correctUniverse = TYPE_TO_UNIVERSE[pin.type];
-      if (correctUniverse && pin.universe !== correctUniverse) {
-        pin.universe = correctUniverse;
-        migrated = true;
-      }
-    });
+      initialSeed.forEach(v => existingPinsVibes.add(v));
+      state.collections = Array.from(existingPinsVibes);
+      localStorage.setItem("creative_archive_collections", JSON.stringify(state.collections));
+    }
 
-    if (migrated) {
+    const storedPins = localStorage.getItem("creative_archive_pins");
+    if (storedPins) {
+      state.pins = JSON.parse(storedPins);
+
+      // Migração automática de dados legados do localStorage
+      let migrated = false;
+      state.pins.forEach(pin => {
+        // 1. Migrar status legados
+        if (pin.status === "refinando") {
+          pin.status = "em progresso";
+          migrated = true;
+        } else if (pin.status === "pausado") {
+          pin.status = "arquivado";
+          migrated = true;
+        }
+
+        // 2. Migrar subtipos ascii, synth, crt para tipo "static" e universo "STATIC ECHOES"
+        if (pin.subtype === "ascii" || pin.subtype === "synth" || pin.subtype === "crt") {
+          if (pin.type !== "static" || pin.universe !== "STATIC ECHOES") {
+            pin.type = "static";
+            pin.universe = "STATIC ECHOES";
+            migrated = true;
+          }
+        }
+
+        // 3. Migrar paletas legadas (type: "palette") para tipo "static" e subtipo "ascii"
+        if (pin.type === "palette") {
+          pin.type = "static";
+          pin.subtype = "ascii";
+          pin.universe = "STATIC ECHOES";
+          pin.asciiContent = `[PALETA ANTERIOR DE CORES]\n${(pin.paletteColors || []).join(' | ')}`;
+          migrated = true;
+        }
+      });
+
+      if (migrated) {
+        localStorage.setItem("creative_archive_pins", JSON.stringify(state.pins));
+      }
+    } else {
+      state.pins = [...MOCK_PINS];
       localStorage.setItem("creative_archive_pins", JSON.stringify(state.pins));
     }
-  } else {
-    state.pins = [...MOCK_PINS];
-    localStorage.setItem("creative_archive_pins", JSON.stringify(state.pins));
-  }
 
-  // Desenhar barras laterais e nuvem de tags
-  renderSidebarUniverses();
-  renderVibeCloud();
+    // Desenhar barras laterais e nuvem de tags
+    renderSidebarUniverses();
+    renderVibeCloud();
 
-  // Renderizar grid inicial
-  renderGallery();
+    // Renderizar grid inicial
+    renderGallery();
 
-  // Setup dos eventos de clique nos elementos estáticos
-  setupEventListeners();
+    // Setup dos eventos de clique nos elementos estáticos
+    setupEventListeners();
 
-  // Renderizar checkboxes de vibes no formulário de criação
-  renderFormVibeCheckboxes();
+    // Renderizar checkboxes de vibes no formulário de criação
+    renderFormVibeCheckboxes();
 
-  // Popular select de imagem padrão do formulário
-  populateDefaultImageSelect();
+    // Setup de drag and drop na tela de criação e gravador de voz
+    setupAllDragDropZones();
+    setupVoiceRecorder();
+
+    // Inicializar selects customizados na interface inicial
+    initCustomSelects();
+  }).catch(err => {
+    console.error("Erro crítico ao inicializar o banco IndexedDB:", err);
+  });
 }
 
 function saveState() {
   localStorage.setItem("creative_archive_pins", JSON.stringify(state.pins));
   localStorage.setItem("creative_archive_universes", JSON.stringify(state.universes));
+  localStorage.setItem("creative_archive_collections", JSON.stringify(state.collections));
 }
 
 // Alternar temas cromáticos
@@ -634,6 +1207,9 @@ function setupEventListeners() {
   // Botão Limpar Filtros
   document.getElementById("clearAllFilters").onclick = () => resetAllFilters();
   document.getElementById("resetFiltersLink").onclick = () => resetAllFilters();
+
+  // Setup do Listener para criar coleções inline
+  setupNewCollectionListener();
 }
 
 // Redefinir todos os filtros da interface
@@ -698,22 +1274,33 @@ function selectUniverse(uni) {
 }
 
 // Desenhar nuvem de vibes atmosféricas
+// Desenhar nuvem de vibes atmosféricas / coleções
 function renderVibeCloud() {
   const container = document.getElementById("vibeContainer");
+  if (!container) return;
   container.innerHTML = "";
 
   // Pill de "TODAS"
   const tagAll = document.createElement("span");
   tagAll.className = `vibe-tag ${state.filters.vibe === "all" ? "active" : ""}`;
-  tagAll.textContent = "todas_as_sensações";
+  tagAll.textContent = "todas_as_coleções";
   tagAll.onclick = () => selectVibe("all");
   container.appendChild(tagAll);
 
-  DEFAULT_VIBES.forEach(vibe => {
+  state.collections.forEach(vibe => {
     const tag = document.createElement("span");
     tag.className = `vibe-tag ${state.filters.vibe === vibe ? "active" : ""}`;
-    tag.textContent = vibe;
-    tag.onclick = () => selectVibe(vibe);
+    tag.innerHTML = `${vibe} <span class="delete-tag-btn" title="Excluir Coleção">&times;</span>`;
+    
+    tag.onclick = (e) => {
+      if (e.target.classList.contains("delete-tag-btn")) {
+        e.stopPropagation();
+        deleteCollection(vibe);
+      } else {
+        selectVibe(vibe);
+      }
+    };
+    
     container.appendChild(tag);
   });
 }
@@ -731,8 +1318,9 @@ function selectVibe(vibe) {
 // Renderiza a nuvem de checkbox de vibes no Modal Criar Pin
 function renderFormVibeCheckboxes() {
   const container = document.querySelector(".tags-checkbox-grid");
+  if (!container) return;
   container.innerHTML = "";
-  DEFAULT_VIBES.forEach(vibe => {
+  state.collections.forEach(vibe => {
     const label = document.createElement("label");
     label.className = "tag-checkbox-label";
     label.innerHTML = `
@@ -743,23 +1331,93 @@ function renderFormVibeCheckboxes() {
   });
 }
 
-// Preenche imagens pré-carregadas para facilitar o cadastro
-function populateDefaultImageSelect() {
-  const select = document.getElementById("createImageDefault");
-  // O Pinterest Clone original continha até 45 imagens no script.js
-  for (let i = 1; i <= 44; i++) {
-    const opt = document.createElement("option");
-    opt.value = `imgs/img-${i}.jpg`;
-    opt.textContent = `Sketch/Referência Visual #${i}`;
-    select.appendChild(opt);
+// LÓGICA DE COLEÇÕES DINÂMICAS INLINE
+window.toggleNewCollectionInput = function () {
+  const container = document.getElementById("newCollectionInputContainer");
+  const input = document.getElementById("newCollectionInput");
+  if (!container || !input) return;
+  
+  if (container.style.display === "none") {
+    container.style.display = "flex";
+    input.focus();
+  } else {
+    container.style.display = "none";
+    input.value = "";
+  }
+};
+
+function setupNewCollectionListener() {
+  const input = document.getElementById("newCollectionInput");
+  if (!input) return;
+  
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      const name = input.value.trim().toLowerCase();
+      if (name) {
+        addNewCollection(name);
+        input.value = "";
+        document.getElementById("newCollectionInputContainer").style.display = "none";
+      }
+    }
+  });
+}
+
+function addNewCollection(name) {
+  // Sanitizar nome: apenas letras minúsculas, números e traço
+  const cleanName = name.replace(/[^a-z0-9\-]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
+  if (!cleanName) {
+    alert("Nome de coleção inválido (use apenas letras minúsculas, números e hífen).");
+    return;
+  }
+  
+  if (state.collections.includes(cleanName)) {
+    alert("Esta coleção já existe.");
+    return;
+  }
+  
+  state.collections.push(cleanName);
+  saveState();
+  renderVibeCloud();
+  renderFormVibeCheckboxes();
+  
+  // Se o modal de detalhes estiver aberto e em edição, atualizar checkboxes dele
+  if (activeDetailPinId && isEditingDetail) {
+    const pin = state.pins.find(p => p.id === activeDetailPinId);
+    if (pin) renderDetailContent(pin);
   }
 }
 
-window.useDefaultImage = function (val) {
-  if (val) {
-    document.getElementById("createImageUrl").value = val;
+function deleteCollection(name) {
+  if (confirm(`Tem certeza de que deseja excluir a coleção "${name}"? Os registros não serão excluídos, mas perderão a marcação desta coleção.`)) {
+    // Remover do array de coleções
+    state.collections = state.collections.filter(c => c !== name);
+    
+    // Remover a tag de todos os pins que a contêm
+    state.pins.forEach(pin => {
+      if (pin.vibes) {
+        pin.vibes = pin.vibes.filter(v => v !== name);
+      }
+    });
+    
+    // Se a coleção excluída estivesse ativa no filtro, resetar filtro
+    if (state.filters.vibe === name) {
+      state.filters.vibe = "all";
+    }
+    
+    saveState();
+    renderVibeCloud();
+    renderGallery();
+    renderFormVibeCheckboxes();
+    
+    // Atualizar visualização do detalhe se estiver aberto
+    if (activeDetailPinId) {
+      const pin = state.pins.find(p => p.id === activeDetailPinId);
+      if (pin) renderDetailContent(pin);
+    }
   }
-};
+}
+
+// Removido acervo lo-fi desnecessário por solicitação
 
 // ==================== 8. MASONRY GALLERY RENDERER ====================
 function renderGallery() {
@@ -837,8 +1495,10 @@ function createPinCard(pin) {
   const wrapper = document.createElement("div");
   wrapper.className = "pin-wrapper";
 
+  const subtype = pin.subtype || getDefaultSubtype(pin.type);
+
   const card = document.createElement("div");
-  card.className = `pin pin-${pin.type} ${pin.favorite ? 'is-favorite' : ''}`;
+  card.className = `pin pin-${pin.type} pin-${subtype} ${pin.favorite ? 'is-favorite' : ''}`;
   card.setAttribute("data-id", pin.id);
 
   // Parar cliques de modais ao interagir com o player ou links
@@ -863,20 +1523,40 @@ function createPinCard(pin) {
 
   header.append(typeLabel, favBtn);
 
-  // 2. Corpo do Card (Depende do Tipo)
+  // 2. Corpo do Card (Depende do Tipo e Subtipo)
   const body = document.createElement("div");
   body.className = "pin-body";
 
   switch (pin.type) {
     case "image":
-      const img = new Image();
-      img.src = pin.imageUrl || "imgs/img-1.jpg";
-      img.alt = pin.title;
-      img.loading = "lazy";
-      body.appendChild(img);
+      if (subtype === "polaroid") {
+        const img = new Image();
+        img.alt = pin.title;
+        img.loading = "lazy";
+        resolveMediaSrc(pin.imageUrl || SVG_PLACEHOLDER, img, "src");
+        body.appendChild(img);
+      } else if (subtype === "collage") {
+        body.innerHTML = `
+          <div class="collage-layout">
+            <img class="collage-img" src="">
+            <img class="collage-img" src="">
+            <img class="collage-img" src="">
+          </div>
+        `;
+        const imgs = body.querySelectorAll(".collage-img");
+        const urls = pin.collageUrls || [];
+        for (let i = 0; i < 3; i++) {
+          if (urls[i]) {
+            resolveMediaSrc(urls[i], imgs[i], "src");
+          } else {
+            imgs[i].style.display = "none";
+          }
+        }
+      }
       break;
 
     case "audio":
+      const labelText = subtype === "voice" ? "Voz Gravada" : "Áudio Local";
       body.innerHTML = `
         <div class="cassette-shell">
           <div class="cassette-label">${pin.title}</div>
@@ -886,7 +1566,7 @@ function createPinCard(pin) {
           </div>
         </div>
         <div class="audio-controls-row">
-          <button class="audio-play-btn" title="Reproduzir demo" data-action="play">▶</button>
+          <button class="audio-play-btn" title="Reproduzir" data-action="play">▶</button>
           <div class="audio-waveform-container">
             <div class="wave-bar"></div>
             <div class="wave-bar"></div>
@@ -896,18 +1576,16 @@ function createPinCard(pin) {
             <div class="wave-bar"></div>
             <div class="wave-bar"></div>
           </div>
-          <span class="audio-time">0:30</span>
+          <span class="audio-time">${labelText.toUpperCase()}</span>
         </div>
       `;
 
-      // Lógica de áudio local ao clicar no botão de play do card
       const playBtn = body.querySelector(".audio-play-btn");
       playBtn.onclick = (e) => {
         e.stopPropagation();
         toggleAudioPlayer(pin, body);
       };
 
-      // Se este pin já estava tocando ao renderizar, restaurar classe
       if (state.playingPinId === pin.id) {
         body.classList.add("playing");
         playBtn.textContent = "■";
@@ -915,74 +1593,146 @@ function createPinCard(pin) {
       break;
 
     case "text":
-      body.innerHTML = `
-        <div class="text-quote">${pin.textContent || ""}</div>
-        <div class="ripped-edge-bottom"></div>
-      `;
+      if (subtype === "diary") {
+        body.innerHTML = `
+          <div class="text-quote">${pin.textContent || ""}</div>
+          <div class="ripped-edge-bottom"></div>
+        `;
+      } else if (subtype === "list") {
+        const checklistContainer = document.createElement("div");
+        checklistContainer.className = "checklist-container";
+        const listItems = pin.listItems || [];
+        listItems.forEach((item) => {
+          const itemDiv = document.createElement("div");
+          itemDiv.className = `checklist-item ${item.checked ? 'checked' : ''}`;
+          
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.checked = item.checked;
+          
+          const textSpan = document.createElement("span");
+          textSpan.textContent = item.text;
+          
+          itemDiv.append(checkbox, textSpan);
+          itemDiv.onclick = (e) => {
+            e.stopPropagation();
+            item.checked = !item.checked;
+            checkbox.checked = item.checked;
+            itemDiv.classList.toggle("checked", item.checked);
+            saveState();
+          };
+          checklistContainer.appendChild(itemDiv);
+        });
+        const ripped = document.createElement("div");
+        ripped.className = "ripped-edge-bottom";
+        checklistContainer.appendChild(ripped);
+        body.appendChild(checklistContainer);
+      }
       break;
 
-    case "palette":
-      const swatchRow = document.createElement("div");
-      swatchRow.className = "palette-swatch-row";
+    case "static":
+      if (subtype === "ascii") {
+        body.innerHTML = `
+          <div class="ascii-art-card">${pin.asciiContent || ""}</div>
+        `;
+      } else if (subtype === "synth") {
+        body.innerHTML = `
+          <div class="cassette-shell">
+            <div class="cassette-label">${pin.title}</div>
+            <div class="cassette-wheels">
+              <div class="wheel"></div>
+              <div class="wheel"></div>
+            </div>
+          </div>
+          <div class="audio-controls-row">
+            <button class="audio-play-btn" title="Reproduzir" data-action="play">▶</button>
+            <div class="audio-waveform-container">
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+            </div>
+            <span class="audio-time">SYNTH: ${(pin.audioSynth || "rain").toUpperCase()}</span>
+          </div>
+        `;
 
-      const colors = pin.paletteColors || ["#000000", "#555555", "#aaaaaa", "#ffffff"];
-      colors.forEach(hex => {
-        const swatch = document.createElement("div");
-        swatch.className = "color-swatch";
-        swatch.style.backgroundColor = hex;
-
-        const hexLabel = document.createElement("span");
-        hexLabel.className = "color-swatch-hex";
-        hexLabel.textContent = hex.toUpperCase();
-
-        swatch.appendChild(hexLabel);
-        swatch.onclick = (e) => {
+        const playStaticBtn = body.querySelector(".audio-play-btn");
+        playStaticBtn.onclick = (e) => {
           e.stopPropagation();
-          navigator.clipboard.writeText(hex);
-
-          hexLabel.textContent = "COPIADO!";
-          setTimeout(() => {
-            hexLabel.textContent = hex.toUpperCase();
-          }, 1000);
+          toggleAudioPlayer(pin, body);
         };
 
-        swatchRow.appendChild(swatch);
-      });
-
-      const copyNotice = document.createElement("div");
-      copyNotice.className = "palette-copy-notice";
-      copyNotice.textContent = "[clique nas cores para copiar o HEX]";
-
-      body.append(swatchRow, copyNotice);
+        if (state.playingPinId === pin.id) {
+          body.classList.add("playing");
+          playStaticBtn.textContent = "■";
+        }
+      } else if (subtype === "crt") {
+        const canvasId = `canvas-crt-${pin.id}`;
+        body.innerHTML = `
+          <div class="crt-frame">
+            <div class="crt-scanlines"></div>
+            <div class="crt-flicker"></div>
+            <div class="crt-badge">CRT</div>
+            <canvas id="${canvasId}" class="crt-canvas" width="260" height="160"></canvas>
+          </div>
+        `;
+        setTimeout(() => startCanvasAnimation(canvasId, pin.videoSynth || "crt-oscilloscope"), 50);
+      }
       break;
 
     case "link":
-      body.innerHTML = `
-        <div class="link-card-content">
-          <span class="link-label-title">${pin.linkLabel || "Acessar link"}</span>
-          <p class="link-description">${limitString(pin.description, 80)}</p>
-          <span class="link-url-text">${pin.linkUrl}</span>
-        </div>
-      `;
+      if (subtype === "bookmark") {
+        body.innerHTML = `
+          <div class="link-card-content">
+            <span class="link-label-title">${pin.linkLabel || "Acessar link"}</span>
+            <p class="link-description">${limitString(pin.description, 80)}</p>
+            <span class="link-url-text">${pin.linkUrl}</span>
+          </div>
+        `;
+      } else if (subtype === "youtube") {
+        const embedUrl = getYouTubeEmbedUrl(pin.linkUrl);
+        if (embedUrl) {
+          body.innerHTML = `
+            <div class="youtube-embed-container">
+              <iframe src="${embedUrl}" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            </div>
+          `;
+        } else {
+          body.innerHTML = `
+            <div class="link-card-content">
+              <span class="link-label-title">${pin.linkLabel || "Vídeo Youtube"}</span>
+              <p class="link-description">[Link do YouTube inválido]</p>
+              <span class="link-url-text">${pin.linkUrl}</span>
+            </div>
+          `;
+        }
+      }
       break;
 
     case "video":
-      const canvasId = `canvas-crt-${pin.id}`;
-      body.innerHTML = `
-        <div class="crt-frame">
-          <div class="crt-scanlines"></div>
-          <div class="crt-flicker"></div>
-          <div class="crt-badge">REC</div>
-          ${pin.videoUrl
-          ? `<video class="crt-video" src="${pin.videoUrl}" loop muted autoplay playsinline></video>`
-          : `<canvas id="${canvasId}" class="crt-canvas" width="260" height="160"></canvas>`
-        }
-        </div>
-      `;
-
-      // Iniciar a animação de CRT no canvas se não for um vídeo de URL
-      if (!pin.videoUrl) {
-        setTimeout(() => startCanvasAnimation(canvasId, pin.videoSynth || "crt-oscilloscope"), 50);
+      if (subtype === "gif") {
+        body.innerHTML = `
+          <div class="crt-frame">
+            <div class="crt-scanlines"></div>
+            <div class="crt-flicker"></div>
+            <div class="crt-badge">GIF</div>
+            <img class="crt-video" src="" style="width:100%; height:auto; display:block;">
+          </div>
+        `;
+        resolveMediaSrc(pin.videoUrl, body.querySelector("img"), "src");
+      } else if (subtype === "upload") {
+        body.innerHTML = `
+          <div class="crt-frame">
+            <div class="crt-scanlines"></div>
+            <div class="crt-flicker"></div>
+            <div class="crt-badge">REC</div>
+            <video class="crt-video" loop muted autoplay playsinline></video>
+          </div>
+        `;
+        resolveMediaSrc(pin.videoUrl, body.querySelector("video"), "src");
       }
       break;
   }
@@ -1073,13 +1823,32 @@ function toggleAudioPlayer(pin, containerElement) {
     if (pin.audioUrl) {
       if (state.externalAudio) {
         state.externalAudio.pause();
+        state.externalAudio = null;
       }
-      state.externalAudio = new Audio(pin.audioUrl);
-      state.externalAudio.loop = true;
-      state.externalAudio.play().catch(err => {
-        console.error("Audio playback blocked or failed:", err);
-        stopAllAudio();
-      });
+      if (pin.audioUrl.startsWith("db://")) {
+        const dbKey = pin.audioUrl.replace("db://", "");
+        mediaStorage.getMedia(dbKey).then(blob => {
+          if (blob) {
+            const objectURL = URL.createObjectURL(blob);
+            state.externalAudio = new Audio(objectURL);
+            state.externalAudio.loop = true;
+            state.externalAudio.play().catch(err => {
+              console.error("Audio playback blocked or failed:", err);
+              stopAllAudio();
+            });
+          }
+        }).catch(err => {
+          console.error("Failed to load local audio blob:", err);
+          stopAllAudio();
+        });
+      } else {
+        state.externalAudio = new Audio(pin.audioUrl);
+        state.externalAudio.loop = true;
+        state.externalAudio.play().catch(err => {
+          console.error("Audio playback blocked or failed:", err);
+          stopAllAudio();
+        });
+      }
     } else {
       state.currentSynth.play(pin.audioSynth || "rain");
     }
@@ -1095,7 +1864,7 @@ function stopAllAudio() {
   }
 
   // Resetar visual em todos os botões de áudio nos cards
-  document.querySelectorAll(".pin-audio .pin-body").forEach(el => {
+  document.querySelectorAll(".pin-audio .pin-body, .pin-static .pin-body").forEach(el => {
     el.classList.remove("playing");
     const btn = el.querySelector(".audio-play-btn");
     if (btn) btn.textContent = "▶";
@@ -1116,23 +1885,181 @@ function toggleFavorite(id) {
 
 // --- MODAL DE DETALHES ---
 let activeDetailPinId = null;
+let isEditingDetail = false;
 
 window.openPinDetailModal = function (id) {
   const pin = state.pins.find(p => p.id === id);
   if (!pin) return;
 
   activeDetailPinId = id;
+  isEditingDetail = false;
 
+  renderDetailContent(pin);
+
+  document.getElementById("pinDetailModal").classList.add("active");
+  document.getElementById("pinDetailModal").setAttribute("aria-hidden", "false");
+};
+
+window.closePinDetailModal = function () {
+  document.getElementById("pinDetailModal").classList.remove("active");
+  document.getElementById("pinDetailModal").setAttribute("aria-hidden", "true");
+  activeDetailPinId = null;
+  isEditingDetail = false;
+};
+
+window.toggleEditDetail = function () {
+  if (!activeDetailPinId) return;
+  const pin = state.pins.find(p => p.id === activeDetailPinId);
+  if (!pin) return;
+
+  isEditingDetail = !isEditingDetail;
+  renderDetailContent(pin);
+};
+
+window.savePinEdits = function () {
+  if (!activeDetailPinId) return;
+  const pin = state.pins.find(p => p.id === activeDetailPinId);
+  if (!pin) return;
+
+  // Coletar e validar título
+  const titleInput = document.getElementById("detailTitleInput");
+  if (titleInput && !titleInput.value.trim()) {
+    alert("O título do registro não pode ficar vazio.");
+    return;
+  }
+  if (titleInput) {
+    pin.title = titleInput.value.trim();
+  }
+
+  // Coletar descrição
+  const descInput = document.getElementById("detailDescriptionInput");
+  if (descInput) {
+    pin.description = descInput.value.trim();
+  }
+
+  // Coletar vibes selecionadas
+  const selectedVibes = [];
+  document.querySelectorAll("input[name='editVibes']:checked").forEach(cb => {
+    selectedVibes.push(cb.value);
+  });
+  pin.vibes = selectedVibes;
+
+  const subtype = pin.subtype || getDefaultSubtype(pin.type);
+  pin.subtype = subtype;
+  pin.universe = getUniverseForPin(pin.type);
+
+  // Coletar campos específicos de mídia baseados no Tipo e Subtipo
+  if (pin.type === "image") {
+    if (subtype === "polaroid") {
+      const fileInput = document.getElementById("editImageSingleFileInput");
+      if (fileInput && fileInput.dataset.dbUrl) {
+        pin.imageUrl = fileInput.dataset.dbUrl;
+      } else {
+        const editImageUrl = document.getElementById("editImageUrl");
+        if (editImageUrl) pin.imageUrl = editImageUrl.value.trim() || SVG_PLACEHOLDER;
+      }
+    } else if (subtype === "collage") {
+      const urls = [];
+      for (let i = 1; i <= 3; i++) {
+        const fileInput = document.getElementById(`editCollageFileInput${i}`);
+        if (fileInput && fileInput.dataset.dbUrl) {
+          urls.push(fileInput.dataset.dbUrl);
+        } else if (pin.collageUrls && pin.collageUrls[i - 1]) {
+          urls.push(pin.collageUrls[i - 1]);
+        }
+      }
+      pin.collageUrls = urls;
+    }
+  } else if (pin.type === "audio") {
+    if (subtype === "voice") {
+      const editAudioUrl = document.getElementById("editAudioUrl");
+      if (editAudioUrl && editAudioUrl.value) pin.audioUrl = editAudioUrl.value;
+    } else if (subtype === "upload") {
+      const fileInput = document.getElementById("editAudioFileInput");
+      if (fileInput && fileInput.dataset.dbUrl) {
+        pin.audioUrl = fileInput.dataset.dbUrl;
+      } else {
+        const editAudioUrl = document.getElementById("editAudioUrl");
+        if (editAudioUrl) pin.audioUrl = editAudioUrl.value.trim();
+      }
+    }
+  } else if (pin.type === "text") {
+    if (subtype === "diary") {
+      const textContentInput = document.getElementById("editTextContent");
+      if (textContentInput) pin.textContent = textContentInput.value;
+    } else if (subtype === "list") {
+      const listItemsText = document.getElementById("editListItems");
+      if (listItemsText) {
+        pin.listItems = listItemsText.value.split("\n")
+          .map(item => item.trim())
+          .filter(Boolean)
+          .map(item => {
+            const oldItem = pin.listItems && pin.listItems.find(i => i.text === item);
+            return {
+              text: item,
+              checked: oldItem ? oldItem.checked : false
+            };
+          });
+      }
+    }
+  } else if (pin.type === "static") {
+    if (subtype === "ascii") {
+      const asciiContent = document.getElementById("editAsciiContent");
+      if (asciiContent) pin.asciiContent = asciiContent.value;
+    } else if (subtype === "synth") {
+      const audioSynthInput = document.getElementById("editAudioSynth");
+      if (audioSynthInput) pin.audioSynth = audioSynthInput.value;
+      pin.audioUrl = "";
+    } else if (subtype === "crt") {
+      const videoSynthInput = document.getElementById("editVideoSynth");
+      if (videoSynthInput) pin.videoSynth = videoSynthInput.value;
+      pin.videoUrl = "";
+    }
+  } else if (pin.type === "link") {
+    const linkUrlInput = document.getElementById("editLinkUrl");
+    const linkLabelInput = document.getElementById("editLinkLabel");
+    if (linkUrlInput) pin.linkUrl = linkUrlInput.value.trim() || "https://google.com";
+    if (linkLabelInput) pin.linkLabel = linkLabelInput.value.trim() || pin.title;
+  } else if (pin.type === "video") {
+    if (subtype === "gif" || subtype === "upload") {
+      const fileInput = document.getElementById("editVideoFileInput");
+      if (fileInput && fileInput.dataset.dbUrl) {
+        pin.videoUrl = fileInput.dataset.dbUrl;
+      } else {
+        const videoUrlInput = document.getElementById("editVideoUrl");
+        if (videoUrlInput) pin.videoUrl = videoUrlInput.value.trim();
+      }
+    }
+  }
+
+  saveState();
+  renderGallery();
+
+  // Resetar para o modo de exibição normal
+  isEditingDetail = false;
+  renderDetailContent(pin);
+};
+
+function renderDetailContent(pin) {
   // Preencher textos básicos
   document.getElementById("detailId").textContent = `REG_ID: #${pin.id}`;
   document.getElementById("detailTypeBadge").textContent = pin.universe;
-  document.getElementById("detailTitle").textContent = pin.title;
   document.getElementById("detailUniverse").textContent = pin.universe;
-  document.getElementById("detailDescription").textContent = pin.description || "[Sem anotações no registro]";
   document.getElementById("detailDate").textContent = new Date(pin.createdAt).toLocaleDateString('pt-BR');
 
   // Selecionar status correto
   document.getElementById("detailStatusSelect").value = pin.status;
+
+  // Alternar painéis de ações
+  const actionsView = document.getElementById("detailActionsView");
+  const actionsEdit = document.getElementById("detailActionsEdit");
+  if (isEditingDetail) {
+    actionsView.style.display = "none";
+    actionsEdit.style.display = "flex";
+  } else {
+    actionsView.style.display = "flex";
+    actionsEdit.style.display = "none";
+  }
 
   // Favorito Status
   const favBtn = document.getElementById("detailFavoriteBtn");
@@ -1145,142 +2072,440 @@ window.openPinDetailModal = function (id) {
     favText.textContent = "FAVORITAR";
   }
 
-  // Preencher Tags Atmosféricas
-  const tagsContainer = document.getElementById("detailTags");
-  tagsContainer.innerHTML = "";
-  if (pin.vibes && pin.vibes.length > 0) {
-    pin.vibes.forEach(tag => {
-      const span = document.createElement("span");
-      span.className = "detail-tag-pill";
-      span.textContent = `#${tag}`;
-      tagsContainer.appendChild(span);
-    });
+  // 1. TÍTULO
+  const titleContainer = document.getElementById("detailTitle");
+  if (isEditingDetail) {
+    titleContainer.innerHTML = `<input type="text" id="detailTitleInput" class="zine-title-input">`;
+    document.getElementById("detailTitleInput").value = pin.title;
   } else {
-    tagsContainer.innerHTML = "<span style='color:var(--text-muted); font-size:0.8rem;'>[Sem tags de vibe]</span>";
+    titleContainer.textContent = pin.title;
   }
 
-  // Preencher mídia do lado esquerdo dependendo do tipo
+  // 2. DESCRIÇÃO
+  const descContainer = document.getElementById("detailDescription");
+  if (isEditingDetail) {
+    descContainer.innerHTML = `<textarea id="detailDescriptionInput" class="form-input typewriter-input detail-desc-input" rows="5"></textarea>`;
+    document.getElementById("detailDescriptionInput").value = pin.description || "";
+  } else {
+    descContainer.textContent = pin.description || "[Sem anotações no registro]";
+  }
+
+  // 3. TAGS / VIBES
+  const tagsContainer = document.getElementById("detailTags");
+  tagsContainer.innerHTML = "";
+  if (isEditingDetail) {
+    const checkboxGrid = document.createElement("div");
+    checkboxGrid.className = "tags-checkbox-grid";
+    checkboxGrid.style.width = "100%";
+    checkboxGrid.style.border = "none";
+    checkboxGrid.style.padding = "0";
+    checkboxGrid.style.backgroundColor = "transparent";
+
+    state.collections.forEach(vibe => {
+      const label = document.createElement("label");
+      label.className = "tag-checkbox-label";
+      const checked = pin.vibes && pin.vibes.includes(vibe) ? "checked" : "";
+      label.innerHTML = `
+        <input type="checkbox" name="editVibes" value="${vibe}" ${checked}>
+        <span>${vibe}</span>
+      `;
+      checkboxGrid.appendChild(label);
+    });
+    tagsContainer.appendChild(checkboxGrid);
+  } else {
+    if (pin.vibes && pin.vibes.length > 0) {
+      pin.vibes.forEach(tag => {
+        const span = document.createElement("span");
+        span.className = "detail-tag-pill";
+        span.textContent = `#${tag}`;
+        tagsContainer.appendChild(span);
+      });
+    } else {
+      tagsContainer.innerHTML = "<span style='color:var(--text-muted); font-size:0.8rem;'>[Sem tags de vibe]</span>";
+    }
+  }
+
+  // 4. MÍDIA DO LADO ESQUERDO
   const mediaContainer = document.getElementById("detailMediaContent");
   mediaContainer.innerHTML = "";
 
-  switch (pin.type) {
-    case "image":
-      mediaContainer.innerHTML = `<img src="${pin.imageUrl || 'imgs/img-1.jpg'}" alt="${pin.title}">`;
-      break;
+  const subtype = pin.subtype || getDefaultSubtype(pin.type);
 
-    case "audio":
-      mediaContainer.innerHTML = `
-        <div style="text-align: center; color: var(--text-main); font-family: var(--font-mono); width: 100%; max-width: 320px;">
-          <div class="cassette-shell" style="border: 2px solid #555; background: #121212; padding: 20px 10px; margin-bottom: 20px;">
-            <div class="cassette-label" style="font-size: 0.8rem; padding: 6px;">${pin.title}</div>
-            <div class="cassette-wheels" style="margin-top: 15px;">
-              <div class="wheel" id="detail-wheel-1"></div>
-              <div class="wheel" id="detail-wheel-2"></div>
+  if (isEditingDetail) {
+    switch (pin.type) {
+      case "image":
+        if (subtype === "polaroid") {
+          mediaContainer.innerHTML = `
+            <div class="edit-media-group">
+              <label class="form-label">ARQUIVO DE IMAGEM (POLAROID):</label>
+              <div class="drag-drop-zone" id="editImageSingleDropZone">
+                <span class="drag-drop-text">[ARRASTE UMA IMAGEM OU CLIQUE PARA SELECIONAR]</span>
+                <input type="file" id="editImageSingleFileInput" accept="image/*" style="display: none;">
+                <div class="drag-drop-preview" id="editImageSinglePreview" style="display: none;"></div>
+              </div>
+              <input type="hidden" id="editImageUrl" value="${pin.imageUrl || ''}">
             </div>
-          </div>
-          <button id="detailAudioPlayBtn" class="btn-create" style="width: 100%;">TOCAR DEMO</button>
-          <div style="font-size:0.75rem; color:var(--text-muted); margin-top: 10px;">
-            ${pin.audioUrl ? "Arquivo MP3 Externo" : `Sintetizador Analógico: ${pin.audioSynth}`}
-          </div>
-        </div>
-      `;
-
-      const playBtn = mediaContainer.querySelector("#detailAudioPlayBtn");
-      const wheel1 = mediaContainer.querySelector("#detail-wheel-1");
-      const wheel2 = mediaContainer.querySelector("#detail-wheel-2");
-
-      // Checar se já está tocando
-      const updateDetailCassetteUI = () => {
-        if (state.playingPinId === pin.id) {
-          playBtn.textContent = "PARAR DEMO";
-          wheel1.style.animation = "spin 3s linear infinite";
-          wheel2.style.animation = "spin 3s linear infinite";
-        } else {
-          playBtn.textContent = "TOCAR DEMO";
-          wheel1.style.animation = "none";
-          wheel2.style.animation = "none";
+          `;
+        } else if (subtype === "collage") {
+          mediaContainer.innerHTML = `
+            <div class="edit-media-group">
+              <label class="form-label">ARQUIVOS DA COLAGEM (MÁXIMO 3):</label>
+              <div class="collage-uploads-row">
+                <div class="drag-drop-zone small-zone" id="editCollageDropZone1">
+                  <span class="drag-drop-text">[IMG 1]</span>
+                  <input type="file" id="editCollageFileInput1" accept="image/*" style="display: none;">
+                  <div class="drag-drop-preview" id="editCollagePreview1" style="display: none;"></div>
+                </div>
+                <div class="drag-drop-zone small-zone" id="editCollageDropZone2">
+                  <span class="drag-drop-text">[IMG 2]</span>
+                  <input type="file" id="editCollageFileInput2" accept="image/*" style="display: none;">
+                  <div class="drag-drop-preview" id="editCollagePreview2" style="display: none;"></div>
+                </div>
+                <div class="drag-drop-zone small-zone" id="editCollageDropZone3">
+                  <span class="drag-drop-text">[IMG 3]</span>
+                  <input type="file" id="editCollageFileInput3" accept="image/*" style="display: none;">
+                  <div class="drag-drop-preview" id="editCollagePreview3" style="display: none;"></div>
+                </div>
+              </div>
+            </div>
+          `;
         }
-      };
+        break;
 
-      updateDetailCassetteUI();
+      case "audio":
+        if (subtype === "voice") {
+          mediaContainer.innerHTML = `
+            <div class="edit-media-group">
+              <label class="form-label">GRAVAÇÃO DE VOZ / AMBIENTE (MÁX 15 SEG):</label>
+              <div class="voice-recorder-ui">
+                <button type="button" id="editVoiceRecBtn" class="btn-create" style="width: 100%;">[🎙️ GRAVAR NOTA DE VOZ]</button>
+                <div id="editVoiceRecStatus" style="font-family: var(--font-mono); font-size: 0.7rem; text-align: center; color: var(--text-muted); margin-top: 8px;">PRONTO PARA GRAVAR</div>
+              </div>
+              <input type="hidden" id="editAudioUrl" value="${pin.audioUrl || ''}">
+            </div>
+          `;
+        } else if (subtype === "upload") {
+          mediaContainer.innerHTML = `
+            <div class="edit-media-group">
+              <label class="form-label">ARQUIVO DE ÁUDIO LOCAL (MP3/WAV):</label>
+              <div class="drag-drop-zone" id="editAudioDropZone">
+                <span class="drag-drop-text">[ARRASTE UM ÁUDIO OU CLIQUE PARA SELECIONAR]</span>
+                <input type="file" id="editAudioFileInput" accept="audio/*" style="display: none;">
+                <div class="drag-drop-preview" id="editAudioPreview" style="display: none;"></div>
+              </div>
+              <input type="hidden" id="editAudioUrl" value="${pin.audioUrl || ''}">
+            </div>
+          `;
+        }
+        break;
 
-      playBtn.onclick = () => {
-        // Encontrar o contêiner no grid para manter sincronizado se estiver visível
-        const gridCard = document.querySelector(`.pin[data-id="${pin.id}"] .pin-body`);
-        toggleAudioPlayer(pin, gridCard || document.createElement("div"));
-        updateDetailCassetteUI();
-      };
-      break;
+      case "text":
+        if (subtype === "diary") {
+          mediaContainer.innerHTML = `
+            <div class="edit-media-group" style="width: 100%;">
+              <label class="form-label">LETRAS / POESIA / FRASES:</label>
+              <textarea id="editTextContent" class="form-input typewriter-input" rows="8" style="height: 180px; resize: vertical;">${pin.textContent || ''}</textarea>
+            </div>
+          `;
+        } else if (subtype === "list") {
+          mediaContainer.innerHTML = `
+            <div class="edit-media-group" style="width: 100%;">
+              <label class="form-label">ITENS DA LISTA (UM POR LINHA):</label>
+              <textarea id="editListItems" class="form-input typewriter-input" rows="8" style="height: 180px; resize: vertical;">${(pin.listItems || []).map(i => i.text).join('\n')}</textarea>
+            </div>
+          `;
+        }
+        break;
 
-    case "text":
-      mediaContainer.innerHTML = `
-        <div class="detail-text-scrap">
-          <div class="text-quote" style="font-size: 1.05rem;">${pin.textContent || ""}</div>
-        </div>
-      `;
-      break;
+      case "static":
+        if (subtype === "ascii") {
+          mediaContainer.innerHTML = `
+            <div class="edit-media-group" style="width: 100%;">
+              <label for="editAsciiContent" class="form-label">ARTE ASCII:</label>
+              <textarea id="editAsciiContent" rows="8" class="form-input typewriter-input" style="white-space: pre; font-size: 0.75rem; line-height: 1.2;">${pin.asciiContent || ''}</textarea>
+            </div>
+          `;
+        } else if (subtype === "synth") {
+          mediaContainer.innerHTML = `
+            <div class="edit-media-group">
+              <label class="form-label">GERADOR SINTÉTICO (WEB AUDIO):</label>
+              <select id="editAudioSynth" class="form-input">
+                <option value="rain" ${pin.audioSynth === 'rain' ? 'selected' : ''}>Chuva & Ruído Rosa (Ambient Drone)</option>
+                <option value="ambient" ${pin.audioSynth === 'ambient' ? 'selected' : ''}>Teclado Lo-Fi (Dreamy Synth)</option>
+                <option value="lofi" ${pin.audioSynth === 'lofi' ? 'selected' : ''}>Batida Lo-Fi Inacabada (Old Tape Beat)</option>
+                <option value="space" ${pin.audioSynth === 'space' ? 'selected' : ''}>Sinal Espacial (Oscilador Analógico)</option>
+              </select>
+            </div>
+          `;
+        } else if (subtype === "crt") {
+          mediaContainer.innerHTML = `
+            <div class="edit-media-group">
+              <label class="form-label font-sans" style="font-size:0.75rem;">SIMULAÇÃO CRT INTERATIVA:</label>
+              <select id="editVideoSynth" class="form-input">
+                <option value="crt-oscilloscope" ${pin.videoSynth === 'crt-oscilloscope' ? 'selected' : ''}>Osciloscópio CRT (Linhas Verdes)</option>
+                <option value="static-noise" ${pin.videoSynth === 'static-noise' ? 'selected' : ''}>Ruído Analógico Estático (Televisão Antiga)</option>
+              </select>
+            </div>
+          `;
+        }
+        break;
 
-    case "palette":
-      const paletteGrid = document.createElement("div");
-      paletteGrid.className = "detail-palette-grid";
-      const colors = pin.paletteColors || [];
-      colors.forEach(hex => {
-        const item = document.createElement("div");
-        item.className = "detail-palette-item";
-        item.innerHTML = `
-          <div class="detail-palette-color" style="background-color: ${hex};"></div>
-          <div class="detail-palette-info">
-            <span class="detail-palette-hex">${hex.toUpperCase()}</span>
-            <button class="btn-icon" style="width: auto; padding: 2px 8px; font-size: 0.65rem;" onclick="copyHexColor('${hex}', this)">COPIAR</button>
+      case "link":
+        mediaContainer.innerHTML = `
+          <div class="edit-media-group">
+            <label class="form-label">URL DE REFERÊNCIA:</label>
+            <input type="url" id="editLinkUrl" class="form-input" value="${pin.linkUrl || ''}">
+            <label class="form-label" style="margin-top: 10px;">NOME DO LINK / ARTISTA / VÍDEO:</label>
+            <input type="text" id="editLinkLabel" class="form-input" value="${pin.linkLabel || ''}">
           </div>
         `;
-        paletteGrid.appendChild(item);
-      });
-      mediaContainer.appendChild(paletteGrid);
-      break;
+        break;
 
-    case "link":
-      mediaContainer.innerHTML = `
-        <div class="detail-text-scrap" style="text-align: center; max-width: 320px;">
-          <h4 class="notes-header">REFERÊNCIA EXTERNA</h4>
-          <a href="${pin.linkUrl}" target="_blank" class="btn-create" style="display: block; text-decoration: none; text-align: center; margin: 20px 0;">
-            ABRIR SITE EXTERNO
-          </a>
-          <span style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); word-break: break-all;">
-            ${pin.linkUrl}
-          </span>
-        </div>
-      `;
-      break;
-
-    case "video":
-      const canvasId = `detail-canvas-crt-${pin.id}`;
-      mediaContainer.innerHTML = `
-        <div class="crt-frame" style="width: 100%; max-width: 400px;">
-          <div class="crt-scanlines"></div>
-          <div class="crt-flicker"></div>
-          <div class="crt-badge">REC</div>
-          ${pin.videoUrl
-          ? `<video class="crt-video" src="${pin.videoUrl}" loop muted autoplay playsinline style="max-height:50vh;"></video>`
-          : `<canvas id="${canvasId}" class="crt-canvas" width="400" height="240"></canvas>`
+      case "video":
+        if (subtype === "gif" || subtype === "upload") {
+          mediaContainer.innerHTML = `
+            <div class="edit-media-group">
+              <label class="form-label">ARQUIVO DE VÍDEO OU GIF LOCAL:</label>
+              <div class="drag-drop-zone" id="editVideoDropZone">
+                <span class="drag-drop-text">[ARRASTE UM VÍDEO OU GIF OU CLIQUE PARA SELECIONAR]</span>
+                <input type="file" id="editVideoFileInput" accept="video/*,image/gif" style="display: none;">
+                <div class="drag-drop-preview" id="editVideoPreview" style="display: none;"></div>
+              </div>
+              <input type="hidden" id="editVideoUrl" value="${pin.videoUrl || ''}">
+            </div>
+          `;
         }
-        </div>
-      `;
-      if (!pin.videoUrl) {
-        setTimeout(() => startCanvasAnimation(canvasId, pin.videoSynth || "crt-oscilloscope"), 50);
-      }
-      break;
+        break;
+    }
+    // Configura Drag and Drop temporários para a tela de edição
+    setupEditDragDropZones(pin);
+  } else {
+    switch (pin.type) {
+      case "image":
+        if (subtype === "polaroid") {
+          mediaContainer.innerHTML = `<img id="detailPolaroidImg" src="" alt="${pin.title}">`;
+          resolveMediaSrc(pin.imageUrl || SVG_PLACEHOLDER, mediaContainer.querySelector("#detailPolaroidImg"), "src");
+        } else if (subtype === "collage") {
+          mediaContainer.innerHTML = `
+            <div class="collage-layout" style="height: 350px;">
+              <img class="collage-img" src="">
+              <img class="collage-img" src="">
+              <img class="collage-img" src="">
+            </div>
+          `;
+          const imgs = mediaContainer.querySelectorAll(".collage-img");
+          const urls = pin.collageUrls || [];
+          for (let i = 0; i < 3; i++) {
+            if (urls[i]) resolveMediaSrc(urls[i], imgs[i], "src");
+            else imgs[i].style.display = "none";
+          }
+        }
+        break;
+
+      case "audio":
+        const labelText = subtype === "voice" ? "Voz Gravada" : "Áudio Local";
+        mediaContainer.innerHTML = `
+          <div style="text-align: center; color: var(--text-main); font-family: var(--font-mono); width: 100%; max-width: 320px;">
+            <div class="cassette-shell" style="border: 2px solid #555; background: #121212; padding: 20px 10px; margin-bottom: 20px;">
+              <div class="cassette-label" style="font-size: 0.8rem; padding: 6px;">${pin.title}</div>
+              <div class="cassette-wheels" style="margin-top: 15px;">
+                <div class="wheel" id="detail-wheel-1"></div>
+                <div class="wheel" id="detail-wheel-2"></div>
+              </div>
+            </div>
+            <button id="detailAudioPlayBtn" class="btn-create" style="width: 100%;">TOCAR DEMO</button>
+            <div style="font-size:0.75rem; color:var(--text-muted); margin-top: 10px;">
+              ${labelText.toUpperCase()}
+            </div>
+          </div>
+        `;
+
+        const playAudioBtn = mediaContainer.querySelector("#detailAudioPlayBtn");
+        const wheel1 = mediaContainer.querySelector("#detail-wheel-1");
+        const wheel2 = mediaContainer.querySelector("#detail-wheel-2");
+
+        const updateDetailCassetteUI = () => {
+          if (state.playingPinId === pin.id) {
+            playAudioBtn.textContent = "PARAR DEMO";
+            wheel1.style.animation = "spin 3s linear infinite";
+            wheel2.style.animation = "spin 3s linear infinite";
+          } else {
+            playAudioBtn.textContent = "TOCAR DEMO";
+            wheel1.style.animation = "none";
+            wheel2.style.animation = "none";
+          }
+        };
+
+        updateDetailCassetteUI();
+
+        playAudioBtn.onclick = () => {
+          const gridCard = document.querySelector(`.pin[data-id="${pin.id}"] .pin-body`);
+          toggleAudioPlayer(pin, gridCard || document.createElement("div"));
+          updateDetailCassetteUI();
+        };
+        break;
+
+      case "text":
+        if (subtype === "diary") {
+          mediaContainer.innerHTML = `
+            <div class="detail-text-scrap">
+              <div class="text-quote" style="font-size: 1.05rem;">${pin.textContent || ""}</div>
+            </div>
+          `;
+        } else if (subtype === "list") {
+          const checklistDiv = document.createElement("div");
+          checklistDiv.className = "checklist-container detail-text-scrap";
+          checklistDiv.style.minHeight = "200px";
+          const listItems = pin.listItems || [];
+          listItems.forEach((item) => {
+            const itemDiv = document.createElement("div");
+            itemDiv.className = `checklist-item ${item.checked ? 'checked' : ''}`;
+            itemDiv.style.fontSize = "1.05rem";
+            
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.checked = item.checked;
+            
+            const textSpan = document.createElement("span");
+            textSpan.textContent = item.text;
+            
+            itemDiv.append(checkbox, textSpan);
+            itemDiv.onclick = (e) => {
+              e.stopPropagation();
+              item.checked = !item.checked;
+              checkbox.checked = item.checked;
+              itemDiv.classList.toggle("checked", item.checked);
+              saveState();
+              renderGallery();
+            };
+            checklistDiv.appendChild(itemDiv);
+          });
+          mediaContainer.appendChild(checklistDiv);
+        }
+        break;
+
+      case "static":
+        if (subtype === "ascii") {
+          mediaContainer.innerHTML = `
+            <div class="ascii-art-card" style="font-size: 0.75rem; width: 100%; max-height: 400px; height: 100%; border: 1px solid var(--border-color);">${pin.asciiContent || ""}</div>
+          `;
+        } else if (subtype === "synth") {
+          mediaContainer.innerHTML = `
+            <div style="text-align: center; color: var(--text-main); font-family: var(--font-mono); width: 100%; max-width: 320px;">
+              <div class="cassette-shell" style="border: 2px solid #555; background: #121212; padding: 20px 10px; margin-bottom: 20px;">
+                <div class="cassette-label" style="font-size: 0.8rem; padding: 6px;">${pin.title}</div>
+                <div class="cassette-wheels" style="margin-top: 15px;">
+                  <div class="wheel" id="detail-wheel-1"></div>
+                  <div class="wheel" id="detail-wheel-2"></div>
+                </div>
+              </div>
+              <button id="detailAudioPlayBtn" class="btn-create" style="width: 100%;">TOCAR DEMO</button>
+              <div style="font-size:0.75rem; color:var(--text-muted); margin-top: 10px;">
+                SYNTH: ${(pin.audioSynth || "rain").toUpperCase()}
+              </div>
+            </div>
+          `;
+
+          const playStaticAudioBtn = mediaContainer.querySelector("#detailAudioPlayBtn");
+          const staticWheel1 = mediaContainer.querySelector("#detail-wheel-1");
+          const staticWheel2 = mediaContainer.querySelector("#detail-wheel-2");
+
+          const updateStaticDetailCassetteUI = () => {
+            if (state.playingPinId === pin.id) {
+              playStaticAudioBtn.textContent = "PARAR DEMO";
+              staticWheel1.style.animation = "spin 3s linear infinite";
+              staticWheel2.style.animation = "spin 3s linear infinite";
+            } else {
+              playStaticAudioBtn.textContent = "TOCAR DEMO";
+              staticWheel1.style.animation = "none";
+              staticWheel2.style.animation = "none";
+            }
+          };
+
+          updateStaticDetailCassetteUI();
+
+          playStaticAudioBtn.onclick = () => {
+            const gridCard = document.querySelector(`.pin[data-id="${pin.id}"] .pin-body`);
+            toggleAudioPlayer(pin, gridCard || document.createElement("div"));
+            updateStaticDetailCassetteUI();
+          };
+        } else if (subtype === "crt") {
+          const canvasId = `detail-canvas-crt-${pin.id}`;
+          mediaContainer.innerHTML = `
+            <div class="crt-frame" style="width: 100%; max-width: 400px;">
+              <div class="crt-scanlines"></div>
+              <div class="crt-flicker"></div>
+              <div class="crt-badge">CRT</div>
+              <canvas id="${canvasId}" class="crt-canvas" width="400" height="240"></canvas>
+            </div>
+          `;
+          setTimeout(() => startCanvasAnimation(canvasId, pin.videoSynth || "crt-oscilloscope"), 50);
+        }
+        break;
+
+      case "link":
+        if (subtype === "bookmark") {
+          mediaContainer.innerHTML = `
+            <div class="detail-text-scrap" style="text-align: center; max-width: 320px;">
+              <h4 class="notes-header">REFERÊNCIA EXTERNA</h4>
+              <a href="${pin.linkUrl}" target="_blank" class="btn-create" style="display: block; text-decoration: none; text-align: center; margin: 20px 0;">
+                ABRIR SITE EXTERNO
+              </a>
+              <span style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); word-break: break-all;">
+                ${pin.linkUrl}
+              </span>
+            </div>
+          `;
+        } else if (subtype === "youtube") {
+          const embedUrl = getYouTubeEmbedUrl(pin.linkUrl);
+          if (embedUrl) {
+            mediaContainer.innerHTML = `
+              <div class="youtube-embed-container" style="width: 100%; max-width: 480px; padding-bottom: 270px; height: 0; position: relative;">
+                <iframe src="${embedUrl}" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="position: absolute; top:0; left:0; width:100%; height:100%; border:0;"></iframe>
+              </div>
+            `;
+          } else {
+            mediaContainer.innerHTML = `
+              <div class="detail-text-scrap" style="text-align: center; max-width: 320px;">
+                <h4 class="notes-header">REFERÊNCIA DO YOUTUBE</h4>
+                <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--heart-active);">[Link do YouTube inválido]</span>
+              </div>
+            `;
+          }
+        }
+        break;
+
+      case "video":
+        const canvasId = `detail-canvas-crt-${pin.id}`;
+        if (subtype === "gif") {
+          mediaContainer.innerHTML = `
+            <div class="crt-frame" style="width: 100%; max-width: 400px;">
+              <div class="crt-scanlines"></div>
+              <div class="crt-flicker"></div>
+              <div class="crt-badge">GIF</div>
+              <img class="crt-video" src="" style="width:100%; max-height:50vh; object-fit:contain; display:block;">
+            </div>
+          `;
+          resolveMediaSrc(pin.videoUrl, mediaContainer.querySelector("img"), "src");
+        } else if (subtype === "upload") {
+          mediaContainer.innerHTML = `
+            <div class="crt-frame" style="width: 100%; max-width: 400px;">
+              <div class="crt-scanlines"></div>
+              <div class="crt-flicker"></div>
+              <div class="crt-badge">REC</div>
+              <video class="crt-video" loop muted autoplay playsinline style="max-height:50vh;"></video>
+            </div>
+          `;
+          resolveMediaSrc(pin.videoUrl, mediaContainer.querySelector("video"), "src");
+        }
+        break;
+    }
   }
 
-  document.getElementById("pinDetailModal").classList.add("active");
-  document.getElementById("pinDetailModal").setAttribute("aria-hidden", "false");
-};
-
-window.closePinDetailModal = function () {
-  document.getElementById("pinDetailModal").classList.remove("active");
-  document.getElementById("pinDetailModal").setAttribute("aria-hidden", "true");
-  activeDetailPinId = null;
-};
+  // Inicializar selects customizados dinamicamente se houver na tela
+  initCustomSelects();
+  syncCustomSelects();
+}
 
 // Mudar status de um pin diretamente pelo modal de detalhes
 window.updatePinStatusFromDetail = function () {
@@ -1346,10 +2571,27 @@ let activeCreateFormType = "image";
 window.openPinCreateModal = function () {
   document.getElementById("createPinForm").reset();
 
+  // Limpar previews de drag-drop e dataset.dbUrl
+  document.querySelectorAll(".drag-drop-preview").forEach(preview => {
+    preview.style.display = "none";
+    preview.innerHTML = "";
+  });
+  document.querySelectorAll(".drag-drop-zone input[type='file']").forEach(input => {
+    delete input.dataset.dbUrl;
+  });
+
+  // Limpar hidden inputs
+  const urls = ["createImageUrl", "createAudioUrl", "createVideoUrl"];
+  urls.forEach(id => {
+    const input = document.getElementById(id);
+    if (input) input.value = "";
+  });
+
   setCreateFormType("image");
 
   document.getElementById("pinCreateModal").classList.add("active");
   document.getElementById("pinCreateModal").setAttribute("aria-hidden", "false");
+  syncCustomSelects();
 };
 
 window.closePinCreateModal = function () {
@@ -1375,6 +2617,57 @@ window.setCreateFormType = function (type) {
   });
   const activeGroup = document.getElementById(`input-group-${type}`);
   if (activeGroup) activeGroup.style.display = "block";
+
+  // Preencher o seletor de subtipos
+  const subtypeSelect = document.getElementById("createSubtype");
+  if (subtypeSelect) {
+    subtypeSelect.innerHTML = "";
+    const subtypes = TYPE_SUBTYPES[type] || [];
+    subtypes.forEach(sub => {
+      const opt = document.createElement("option");
+      opt.value = sub;
+      opt.textContent = SUBTYPE_LABELS[sub] || sub;
+      subtypeSelect.appendChild(opt);
+    });
+    // Disparar a mudança de subtipo para o primeiro
+    handleCreateSubtypeChange(subtypes[0]);
+  }
+  syncCustomSelects();
+};
+
+window.handleCreateSubtypeChange = function (subtype) {
+  // Ocultar todos os sub-grupos do tipo ativo
+  const activeGroup = document.getElementById(`input-group-${activeCreateFormType}`);
+  if (!activeGroup) return;
+
+  activeGroup.querySelectorAll(".subtype-input-group").forEach(subGroup => {
+    subGroup.style.display = "none";
+  });
+
+  // Mostrar o sub-grupo correspondente ao subtipo selecionado
+  let targetId = "";
+  if (activeCreateFormType === "image") {
+    if (subtype === "polaroid") targetId = "group-image-polaroid";
+    else if (subtype === "collage") targetId = "group-image-collage";
+  } else if (activeCreateFormType === "audio") {
+    if (subtype === "upload") targetId = "group-audio-upload";
+    else if (subtype === "voice") targetId = "group-audio-voice";
+  } else if (activeCreateFormType === "text") {
+    if (subtype === "diary") targetId = "group-text-diary";
+    else if (subtype === "list") targetId = "group-text-list";
+  } else if (activeCreateFormType === "static") {
+    if (subtype === "ascii") targetId = "group-static-ascii";
+    else if (subtype === "synth") targetId = "group-static-synth";
+    else if (subtype === "crt") targetId = "group-static-crt";
+  } else if (activeCreateFormType === "video") {
+    if (subtype === "gif" || subtype === "upload") targetId = "group-video-upload";
+  }
+
+  if (targetId) {
+    const targetGroup = document.getElementById(targetId);
+    if (targetGroup) targetGroup.style.display = "block";
+  }
+  syncCustomSelects();
 };
 
 // Enviar formulário para criar novo Pin
@@ -1382,7 +2675,8 @@ window.handleCreatePinSubmit = function (e) {
   e.preventDefault();
 
   const title = document.getElementById("createTitle").value.trim();
-  const universe = TYPE_TO_UNIVERSE[activeCreateFormType];
+  const subtype = document.getElementById("createSubtype").value;
+  const universe = getUniverseForPin(activeCreateFormType);
   const description = document.getElementById("createDescription").value.trim();
   const status = document.getElementById("createStatus").value;
   const favorite = document.getElementById("createFavorite").checked;
@@ -1405,36 +2699,84 @@ window.handleCreatePinSubmit = function (e) {
     favorite,
     vibes,
     createdAt,
-    type: activeCreateFormType
+    type: activeCreateFormType,
+    subtype
   };
 
-  // Preencher campos dependendo do tipo
+  // Preencher campos dependendo do tipo e subtipo
   switch (activeCreateFormType) {
     case "image":
-      newPin.imageUrl = document.getElementById("createImageUrl").value.trim() || "imgs/img-1.jpg";
+      if (subtype === "polaroid") {
+        const fileInput = document.getElementById("imageSingleFileInput");
+        if (fileInput && fileInput.dataset.dbUrl) {
+          newPin.imageUrl = fileInput.dataset.dbUrl;
+        } else {
+          newPin.imageUrl = document.getElementById("createImageUrl").value.trim() || SVG_PLACEHOLDER;
+        }
+      } else if (subtype === "collage") {
+        newPin.collageUrls = [];
+        for (let i = 1; i <= 3; i++) {
+          const fileInput = document.getElementById(`collageFileInput${i}`);
+          if (fileInput && fileInput.dataset.dbUrl) {
+            newPin.collageUrls.push(fileInput.dataset.dbUrl);
+          } else {
+            // Placeholder fallback
+            newPin.collageUrls.push(COLLAGE_PLACEHOLDERS[i - 1]);
+          }
+        }
+      }
       break;
+
     case "audio":
-      newPin.audioSynth = document.getElementById("createAudioSynth").value;
-      newPin.audioUrl = document.getElementById("createAudioUrl").value.trim();
+      if (subtype === "voice") {
+        newPin.audioUrl = document.getElementById("createAudioUrl").value.trim();
+      } else if (subtype === "upload") {
+        const fileInput = document.getElementById("audioFileInput");
+        if (fileInput && fileInput.dataset.dbUrl) {
+          newPin.audioUrl = fileInput.dataset.dbUrl;
+        } else {
+          newPin.audioUrl = document.getElementById("createAudioUrl").value.trim();
+        }
+      }
       break;
+
     case "text":
-      newPin.textContent = document.getElementById("createPoemText").value;
+      if (subtype === "diary") {
+        newPin.textContent = document.getElementById("createPoemText").value;
+      } else if (subtype === "list") {
+        newPin.listItems = document.getElementById("createListItems").value.split("\n")
+          .map(item => item.trim())
+          .filter(Boolean)
+          .map(item => ({ text: item, checked: false }));
+      }
       break;
-    case "palette":
-      newPin.paletteColors = [
-        document.getElementById("createPaletteColor1").value,
-        document.getElementById("createPaletteColor2").value,
-        document.getElementById("createPaletteColor3").value,
-        document.getElementById("createPaletteColor4").value
-      ];
+
+    case "static":
+      if (subtype === "ascii") {
+        newPin.asciiContent = document.getElementById("createAsciiContent").value;
+      } else if (subtype === "synth") {
+        newPin.audioSynth = document.getElementById("createAudioSynth").value;
+        newPin.audioUrl = "";
+      } else if (subtype === "crt") {
+        newPin.videoSynth = document.getElementById("createVideoSynth").value;
+        newPin.videoUrl = "";
+      }
       break;
+
     case "link":
       newPin.linkUrl = document.getElementById("createLinkUrl").value.trim() || "https://google.com";
       newPin.linkLabel = document.getElementById("createLinkLabel").value.trim() || title;
       break;
+
     case "video":
-      newPin.videoUrl = document.getElementById("createVideoUrl").value.trim();
-      newPin.videoSynth = document.getElementById("createVideoSynth").value;
+      if (subtype === "gif" || subtype === "upload") {
+        const fileInput = document.getElementById("videoFileInput");
+        if (fileInput && fileInput.dataset.dbUrl) {
+          newPin.videoUrl = fileInput.dataset.dbUrl;
+        } else {
+          newPin.videoUrl = document.getElementById("createVideoUrl").value.trim();
+        }
+      }
       break;
   }
 
@@ -1446,6 +2788,125 @@ window.handleCreatePinSubmit = function (e) {
 };
 
 
+
+// ==================== 11.5. SELECTS CUSTOMIZADOS (CONTRA AZUL DO BROWSER) ====================
+function convertToCustomSelect(selectElement) {
+  if (selectElement.dataset.customized === "true") return;
+  selectElement.dataset.customized = "true";
+
+  // Ocultar select nativo
+  selectElement.style.display = "none";
+
+  const wrapper = document.createElement("div");
+  wrapper.className = "custom-select-wrapper";
+  if (selectElement.id) wrapper.id = "wrapper-" + selectElement.id;
+  
+  // Se for select de metadados menor, adicionar classe customizada
+  if (selectElement.classList.contains("meta-select-input")) {
+    wrapper.classList.add("meta-select-input-custom");
+  }
+
+  const trigger = document.createElement("div");
+  trigger.className = "custom-select-trigger";
+
+  // Texto inicial selecionado
+  const selectedOption = selectElement.options[selectElement.selectedIndex] || selectElement.options[0];
+  trigger.textContent = selectedOption ? selectedOption.textContent : "";
+
+  const optionsContainer = document.createElement("ul");
+  optionsContainer.className = "custom-select-options";
+
+  // Popular a lista de opções
+  const updateOptions = () => {
+    optionsContainer.innerHTML = "";
+    Array.from(selectElement.options).forEach((opt, idx) => {
+      const li = document.createElement("li");
+      li.textContent = opt.textContent;
+      li.dataset.value = opt.value;
+      if (idx === selectElement.selectedIndex) {
+        li.className = "selected";
+      }
+
+      li.onclick = (e) => {
+        e.stopPropagation();
+        selectElement.selectedIndex = idx;
+        trigger.textContent = opt.textContent;
+
+        // Disparar evento de mudança no select nativo oculto
+        const event = new Event('change', { bubbles: true });
+        selectElement.dispatchEvent(event);
+        if (selectElement.onchange) {
+          selectElement.onchange();
+        }
+
+        // Fechar dropdown
+        wrapper.classList.remove("open");
+      };
+
+      optionsContainer.appendChild(li);
+    });
+  };
+
+  updateOptions();
+
+  // Observador de mutações para rebuildar opções quando o select nativo for modificado via JS
+  const observer = new MutationObserver(() => {
+    updateOptions();
+    const currentSelected = selectElement.options[selectElement.selectedIndex] || selectElement.options[0];
+    trigger.textContent = currentSelected ? currentSelected.textContent : "";
+  });
+  observer.observe(selectElement, { childList: true, subtree: true });
+
+  trigger.onclick = (e) => {
+    e.stopPropagation();
+    // Fechar outros selects abertos
+    document.querySelectorAll(".custom-select-wrapper").forEach(w => {
+      if (w !== wrapper) w.classList.remove("open");
+    });
+    wrapper.classList.toggle("open");
+  };
+
+  wrapper.appendChild(trigger);
+  wrapper.appendChild(optionsContainer);
+
+  // Inserir wrapper logo após o select nativo
+  selectElement.parentNode.insertBefore(wrapper, selectElement.nextSibling);
+}
+
+window.initCustomSelects = function () {
+  document.querySelectorAll("select").forEach(select => {
+    convertToCustomSelect(select);
+  });
+};
+
+window.syncCustomSelects = function () {
+  document.querySelectorAll("select").forEach(select => {
+    if (select.dataset.customized === "true") {
+      const wrapper = select.nextSibling;
+      if (wrapper && wrapper.classList.contains("custom-select-wrapper")) {
+        const trigger = wrapper.querySelector(".custom-select-trigger");
+        const selectedOption = select.options[select.selectedIndex];
+        if (trigger && selectedOption) {
+          trigger.textContent = selectedOption.textContent;
+        }
+        // Atualizar marcação de selecionado na lista customizada
+        wrapper.querySelectorAll(".custom-select-options li").forEach(li => {
+          li.classList.remove("selected");
+          if (selectedOption && li.dataset.value === selectedOption.value) {
+            li.classList.add("selected");
+          }
+        });
+      }
+    }
+  });
+};
+
+// Fechar selects ao clicar fora
+document.addEventListener("click", () => {
+  document.querySelectorAll(".custom-select-wrapper").forEach(w => {
+    w.classList.remove("open");
+  });
+});
 
 // ==================== 12. RUN APP ====================
 document.addEventListener("DOMContentLoaded", () => {

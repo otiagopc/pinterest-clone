@@ -90,7 +90,15 @@
       </div>
 
       <div class="sidebar-section">
-        <h3>VIBE / ATMOSFERA</h3>
+        <div class="sidebar-header">
+          <h3>COLEÇÕES / VIBES</h3>
+          <button id="addCollectionBtn" class="btn-icon" title="Nova Coleção" onclick="toggleNewCollectionInput()">+</button>
+        </div>
+        <!-- Input inline estilo terminal -->
+        <div id="newCollectionInputContainer" class="terminal-input-container" style="display:none; margin-bottom: 10px;">
+          <span class="terminal-prompt">&gt;</span>
+          <input type="text" id="newCollectionInput" placeholder="nova_coleção..." aria-label="Nova Coleção">
+        </div>
         <div id="vibeContainer" class="vibe-cloud">
           <!-- Inserido dinamicamente via JS -->
         </div>
@@ -180,19 +188,25 @@
             </div>
           </div>
 
-          <!-- Tags Atmosféricas -->
+          <!-- Tags / Coleções -->
           <div class="zine-tags-block">
-            <h4 class="notes-header">VIBE ATMOSFÉRICA:</h4>
+            <h4 class="notes-header">COLEÇÕES / VIBES:</h4>
             <div id="detailTags" class="detail-tags-list">
               <!-- Inserido dinamicamente -->
             </div>
           </div>
 
-          <div class="zine-actions">
+          <div class="zine-actions" id="detailActionsView">
             <button id="detailFavoriteBtn" class="btn-action-outline" onclick="toggleFavoriteDetail()">
               <span class="heart-icon-btn">♥</span> <span id="detailFavoriteText">FAVORITAR</span>
             </button>
-            <button class="btn-action-danger" onclick="deletePinFromDetail()">[EXCLUIR_REGISTRO]</button>
+            <button id="detailEditBtn" class="btn-action-outline" onclick="toggleEditDetail()">[EDITAR_REGISTRO]</button>
+            <button class="btn-action-danger" id="detailDeleteBtn" onclick="deletePinFromDetail()">[EXCLUIR_REGISTRO]</button>
+          </div>
+
+          <div class="zine-actions" id="detailActionsEdit" style="display: none;">
+            <button id="detailSaveBtn" class="btn-submit" onclick="savePinEdits()" style="flex: 1;">[SALVAR_ALTERAÇÕES]</button>
+            <button id="detailCancelBtn" class="btn-cancel" onclick="toggleEditDetail()" style="margin-top: 0; padding: 10px 18px;">[CANCELAR]</button>
           </div>
         </div>
       </div>
@@ -219,13 +233,21 @@
               [aud]</button>
             <button type="button" class="type-tab" data-type="text" onclick="setCreateFormType('text')">LO-FI DIARIES
               [txt]</button>
-            <button type="button" class="type-tab" data-type="palette" onclick="setCreateFormType('palette')">CHROMATIC
-              PHASES [col]</button>
+            <button type="button" class="type-tab" data-type="static" onclick="setCreateFormType('static')">STATIC
+              ECHOES [ech]</button>
             <button type="button" class="type-tab" data-type="link" onclick="setCreateFormType('link')">NET ARCHIVES
               [lnk]</button>
             <button type="button" class="type-tab" data-type="video" onclick="setCreateFormType('video')">ANALOG DREAMS
               [vid]</button>
           </div>
+        </div>
+
+        <!-- Seletor de Subtipo de Pin -->
+        <div class="form-group">
+          <label for="createSubtype" class="form-label">SUBTIPO DO REGISTRO:</label>
+          <select id="createSubtype" class="form-input" onchange="handleCreateSubtypeChange(this.value)">
+            <!-- Preenchido via JS -->
+          </select>
         </div>
 
         <!-- Campos de Texto Comuns -->
@@ -237,80 +259,147 @@
           </div>
         </div>
 
-        <div class="form-group">
-          <label for="createDescription" class="form-label">ANOTAÇÕES / DIÁRIO:</label>
-          <textarea id="createDescription" rows="4"
-            placeholder="Escreva sobre o processo criativo, inspiração, ideias de desenvolvimento..."
-            class="form-input typewriter-input"></textarea>
-        </div>
 
         <!-- Inputs Dinâmicos com base no Tipo de Pin -->
         <div class="dynamic-inputs-area">
 
           <!-- Imagem Inputs -->
           <div id="input-group-image" class="dynamic-input-group">
-            <label for="createImageUrl" class="form-label">URL DA IMAGEM:</label>
-            <input type="url" id="createImageUrl" placeholder="https://exemplo.com/imagem.jpg" class="form-input">
-            <div class="form-help">Ou selecione uma imagem padrão do arquivo:</div>
-            <select id="createImageDefault" class="form-input" onchange="useDefaultImage(this.value)">
-              <option value="">-- Selecionar imagem do acervo lo-fi --</option>
-              <!-- Inserido dinamicamente de img-1.jpg a img-44.jpg -->
-            </select>
+            <!-- Polaroid / Imagem única -->
+            <div id="group-image-polaroid" class="subtype-input-group">
+              <label class="form-label">ARQUIVO DE IMAGEM (POLAROID):</label>
+              <div class="drag-drop-zone" id="imageSingleDropZone">
+                <span class="drag-drop-text">[ARRASTE UMA IMAGEM OU CLIQUE PARA SELECIONAR]</span>
+                <input type="file" id="imageSingleFileInput" accept="image/*" style="display: none;">
+                <div class="drag-drop-preview" id="imageSinglePreview" style="display: none;"></div>
+              </div>
+
+            </div>
+
+            <!-- Colagem de Imagens (até 3) -->
+            <div id="group-image-collage" class="subtype-input-group" style="display:none;">
+              <label class="form-label">ARQUIVOS DE IMAGEM DA COLAGEM (MÁXIMO 3):</label>
+              <div class="collage-uploads-row">
+                <div class="drag-drop-zone small-zone" id="collageDropZone1">
+                  <span class="drag-drop-text">[IMG 1]</span>
+                  <input type="file" id="collageFileInput1" accept="image/*" style="display: none;">
+                  <div class="drag-drop-preview" id="collagePreview1" style="display: none;"></div>
+                </div>
+                <div class="drag-drop-zone small-zone" id="collageDropZone2">
+                  <span class="drag-drop-text">[IMG 2]</span>
+                  <input type="file" id="collageFileInput2" accept="image/*" style="display: none;">
+                  <div class="drag-drop-preview" id="collagePreview2" style="display: none;"></div>
+                </div>
+                <div class="drag-drop-zone small-zone" id="collageDropZone3">
+                  <span class="drag-drop-text">[IMG 3]</span>
+                  <input type="file" id="collageFileInput3" accept="image/*" style="display: none;">
+                  <div class="drag-drop-preview" id="collagePreview3" style="display: none;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Input invisível para URL/ID da Imagem no estado -->
+            <input type="hidden" id="createImageUrl">
           </div>
 
           <!-- Áudio Inputs -->
           <div id="input-group-audio" class="dynamic-input-group" style="display:none;">
-            <label for="createAudioSynth" class="form-label">GERADOR SINTÉTICO (WEB AUDIO):</label>
-            <select id="createAudioSynth" class="form-input">
-              <option value="rain">Chuva & Ruído Rosa (Ambient Drone)</option>
-              <option value="ambient">Teclado Lo-Fi (Dreamy Synth)</option>
-              <option value="lofi">Batida Lo-Fi Inacabada (Old Tape Beat)</option>
-              <option value="space">Sinal Espacial (Oscilador Analógico)</option>
-            </select>
-            <div class="form-help" style="margin-top:8px;">Ou insira uma URL de áudio externa (MP3/Wav):</div>
-            <input type="url" id="createAudioUrl" placeholder="https://exemplo.com/audio.mp3" class="form-input">
+            <!-- Upload de arquivo local de áudio -->
+            <div id="group-audio-upload" class="subtype-input-group" style="margin-top: 10px;">
+              <label class="form-label">ARQUIVO DE ÁUDIO LOCAL (MP3/WAV):</label>
+              <div class="drag-drop-zone" id="audioDropZone">
+                <span class="drag-drop-text">[ARRASTE UM ÁUDIO OU CLIQUE PARA SELECIONAR]</span>
+                <input type="file" id="audioFileInput" accept="audio/*" style="display: none;">
+                <div class="drag-drop-preview" id="audioPreview" style="display: none;"></div>
+              </div>
+            </div>
+
+            <!-- Gravação de Voz -->
+            <div id="group-audio-voice" class="subtype-input-group" style="display:none; margin-top: 10px;">
+              <label class="form-label">GRAVAÇÃO DE VOZ / AMBIENTE (MÁX 15 SEG):</label>
+              <div class="voice-recorder-ui">
+                <button type="button" id="voiceRecBtn" class="btn-create" style="width: 100%;">[🎙️ GRAVAR NOTA DE VOZ]</button>
+                <div id="voiceRecStatus" style="font-family: var(--font-mono); font-size: 0.7rem; text-align: center; color: var(--text-muted); margin-top: 8px;">PRONTO PARA GRAVAR</div>
+              </div>
+            </div>
+
+            <input type="hidden" id="createAudioUrl">
           </div>
 
           <!-- Texto Inputs -->
           <div id="input-group-text" class="dynamic-input-group" style="display:none;">
-            <label for="createPoemText" class="form-label">LETRAS / POESIA / FRASES:</label>
-            <textarea id="createPoemText" rows="5" placeholder="Escreva a letra, poema ou frase para destacar..."
-              class="form-input typewriter-input"></textarea>
+            <!-- Diário corrido / Notas -->
+            <div id="group-text-diary" class="subtype-input-group">
+              <label for="createPoemText" class="form-label">LETRAS / POESIA / FRASES:</label>
+              <textarea id="createPoemText" rows="6" placeholder="Escreva a letra, poema ou frase para destacar..." class="form-input typewriter-input"></textarea>
+            </div>
+
+            <!-- Lista de tarefas / Checklist -->
+            <div id="group-text-list" class="subtype-input-group" style="display:none;">
+              <label for="createListItems" class="form-label">ITENS DA LISTA (UM POR LINHA):</label>
+              <textarea id="createListItems" rows="6" placeholder="Comprar fita cassette&#10;Gravar Rhodes&#10;Terminar zine" class="form-input typewriter-input"></textarea>
+            </div>
           </div>
 
-          <!-- Paleta Inputs -->
-          <div id="input-group-palette" class="dynamic-input-group" style="display:none;">
-            <label class="form-label">SELECIONE AS CORES DA PALETA (4 CORES):</label>
-            <div class="color-picker-row">
-              <input type="color" id="createPaletteColor1" value="#12150e" class="color-picker-item">
-              <input type="color" id="createPaletteColor2" value="#708259" class="color-picker-item">
-              <input type="color" id="createPaletteColor3" value="#f4f3ef" class="color-picker-item">
-              <input type="color" id="createPaletteColor4" value="#323b28" class="color-picker-item">
+          <!-- Static Echoes Inputs -->
+          <div id="input-group-static" class="dynamic-input-group" style="display:none;">
+            <!-- ASCII Art Textarea -->
+            <div id="group-static-ascii" class="subtype-input-group">
+              <label for="createAsciiContent" class="form-label">ARTE ASCII (DIGITE OU COLE):</label>
+              <textarea id="createAsciiContent" rows="8" placeholder="  /\_/\\ \n ( o.o ) \n  > ^ < " class="form-input typewriter-input" style="white-space: pre; font-size: 0.75rem; line-height: 1.2;"></textarea>
             </div>
-            <div class="form-help">Ajuste as cores acima para expressar a atmosfera visual.</div>
+
+            <!-- Sintetizador e Música Externa -->
+            <div id="group-static-synth" class="subtype-input-group" style="display:none;">
+              <label for="createAudioSynth" class="form-label">GERADOR SINTÉTICO (WEB AUDIO):</label>
+              <select id="createAudioSynth" class="form-input">
+                <option value="rain">Chuva & Ruído Rosa (Ambient Drone)</option>
+                <option value="ambient">Teclado Lo-Fi (Dreamy Synth)</option>
+                <option value="lofi">Batida Lo-Fi Inacabada (Old Tape Beat)</option>
+                <option value="space">Sinal Espacial (Oscilador Analógico)</option>
+              </select>
+            </div>
+
+            <!-- CRT Canvas Simulation -->
+            <div id="group-static-crt" class="subtype-input-group" style="display:none;">
+              <label for="createVideoSynth" class="form-label">SIMULAÇÃO CRT INTERATIVA DE OSCILOSCÓPIO:</label>
+              <select id="createVideoSynth" class="form-input">
+                <option value="crt-oscilloscope">Osciloscópio CRT (Linhas Verdes)</option>
+                <option value="static-noise">Ruído Analógico Estático (Televisão Antiga)</option>
+              </select>
+            </div>
           </div>
 
           <!-- Link Inputs -->
           <div id="input-group-link" class="dynamic-input-group" style="display:none;">
-            <label for="createLinkUrl" class="form-label">URL DE REFERÊNCIA:</label>
-            <input type="url" id="createLinkUrl" placeholder="https://exemplo.com/inspiracao" class="form-input">
-            <label for="createLinkLabel" class="form-label" style="margin-top:8px;">NOME DO LINK / ARTISTA:</label>
-            <input type="text" id="createLinkLabel" placeholder="ex: Portfolio de Fulano, Vídeo do Youtube"
-              class="form-input">
+            <label for="createLinkUrl" class="form-label">URL DO LINK OU VÍDEO DO YOUTUBE:</label>
+            <input type="url" id="createLinkUrl" placeholder="https://exemplo.com ou https://youtube.com/watch?v=..." class="form-input">
+            <label for="createLinkLabel" class="form-label" style="margin-top:8px;">NOME DO LINK / ARTISTA / VÍDEO:</label>
+            <input type="text" id="createLinkLabel" placeholder="ex: Portfolio de Fulano, Vídeo do Youtube" class="form-input">
           </div>
 
           <!-- Vídeo Inputs -->
           <div id="input-group-video" class="dynamic-input-group" style="display:none;">
-            <label for="createVideoUrl" class="form-label">URL DO VÍDEO (MP4):</label>
-            <input type="url" id="createVideoUrl" placeholder="https://assets.mixkit.co/videos/preview/...mp4"
-              class="form-input">
-            <div class="form-help">Ou selecione uma simulação CRT interativa de osciloscópio:</div>
-            <select id="createVideoSynth" class="form-input">
-              <option value="crt-oscilloscope">Osciloscópio CRT (Linhas Verdes)</option>
-              <option value="static-noise">Ruído Analógico Estático (Televisão Antiga)</option>
-            </select>
+            <!-- GIF Animado ou Vídeo Local Upload -->
+            <div id="group-video-upload" class="subtype-input-group" style="margin-top: 10px;">
+              <label class="form-label">ARQUIVO DE VÍDEO LOCAL (MP4/WEBM/GIF):</label>
+              <div class="drag-drop-zone" id="videoDropZone">
+                <span class="drag-drop-text">[ARRASTE UM VÍDEO OU GIF OU CLIQUE PARA SELECIONAR]</span>
+                <input type="file" id="videoFileInput" accept="video/*,image/gif" style="display: none;">
+                <div class="drag-drop-preview" id="videoPreview" style="display: none;"></div>
+              </div>
+            </div>
+
+            <input type="hidden" id="createVideoUrl">
           </div>
 
+        </div>
+
+        <div class="form-group" style="margin-top: 15px;">
+          <label for="createDescription" class="form-label">ANOTAÇÕES / DIÁRIO:</label>
+          <textarea id="createDescription" rows="4"
+            placeholder="Escreva sobre o processo criativo, inspiração, ideias de desenvolvimento..."
+            class="form-input typewriter-input"></textarea>
         </div>
 
         <!-- Status e Tags -->
@@ -333,9 +422,9 @@
           </div>
         </div>
 
-        <!-- Tags / Atmosfera -->
+        <!-- Coleções / Vibes -->
         <div class="form-group">
-          <label class="form-label">ATMOSFERA / VIBE (SELECIONE AS QUE SE APLICAM):</label>
+          <label class="form-label">COLEÇÕES / VIBES (SELECIONE AS QUE SE APLICAM):</label>
           <div class="tags-checkbox-grid">
             <!-- Preenchido via JS (vibe tags) -->
           </div>
