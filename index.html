@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ink&static</title>
+
+  <!-- Fontes do Google: Cormorant (Editorial), Special Elite (Typewriter), Space Grotesk (Tech Interface) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@300;400;500;600;700&family=Special+Elite&display=swap"
+    rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body class="theme-noir">
+
+  <!-- Filtro SVG para efeito de ruído/grain analógico -->
+  <svg id="noise-svg" style="display:none;">
+    <filter id="noiseFilter">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="4" stitchTiles="stitch" />
+      <feColorMatrix type="matrix" values="0 0 0 0 0   0 0 0 0 0   0 0 0 0 0  0 0 0 0.08 0" />
+    </filter>
+  </svg>
+  <div class="grain-overlay"></div>
+  <div class="vignette-overlay"></div>
+
+  <!-- Header do Arquivo -->
+  <header>
+    <div class="header-left">
+      <div class="brand-container">
+        <h1 class="brand-title">INK_&amp;_STATIC_V.01.log</h1>
+        <span class="brand-sub">Mural Visual & Diário Experimental</span>
+      </div>
+
+      <!-- Seletor de Temas Grunge -->
+      <div class="theme-picker" aria-label="Seletor de Atmosfera">
+        <button class="theme-dot dot-noir active" onclick="setTheme('noir')"
+          title="Atmosfera: Noir (Preto Fosco)"></button>
+        <button class="theme-dot dot-vinho" onclick="setTheme('vinho')"
+          title="Atmosfera: Vinho (Vinho Escuro)"></button>
+        <button class="theme-dot dot-oliva" onclick="setTheme('oliva')" title="Atmosfera: Oliva (Verde Oliva)"></button>
+        <button class="theme-dot dot-petroleo" onclick="setTheme('petroleo')"
+          title="Atmosfera: Petróleo (Azul Petróleo)"></button>
+      </div>
+    </div>
+
+    <!-- Barra de busca no estilo terminal -->
+    <div class="search-container">
+      <span class="search-prompt">&gt;</span>
+      <input type="text" id="searchBar" class="search-bar" placeholder="buscar_arquivo..." aria-label="Pesquisar pins">
+      <button id="searchClearBtn" class="search-clear-btn" style="display:none;" title="Limpar busca">&times;</button>
+    </div>
+
+    <div class="header-right">
+      <!-- Alternador de Favoritos -->
+      <button id="favoritesToggle" class="fav-toggle-btn" title="Filtrar por Favoritos">
+        <span class="heart-icon">♥</span>
+        <span class="fav-label">FAVORITOS</span>
+      </button>
+
+      <!-- Botão Criar Novo Pin -->
+      <button id="openCreateModalBtn" class="btn-create" title="Adicionar Novo Registro">+ REGISTRAR_IDEIA</button>
+    </div>
+  </header>
+
+  <!-- Container Principal -->
+  <div class="app-layout">
+
+    <!-- Painel Lateral / Filtros e Coleções -->
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-header">
+          <h3>UNIVERSOS</h3>
+        </div>
+        <ul id="universeList" class="sidebar-list">
+          <!-- Inserido dinamicamente via JS -->
+        </ul>
+      </div>
+
+      <div class="sidebar-section">
+        <h3>STATUS CRIATIVO</h3>
+        <ul id="statusList" class="sidebar-list">
+          <li data-status="all" class="active"><span class="bullet">[⊙]</span> todos</li>
+          <li data-status="ideia"><span class="bullet">[○]</span> ideia</li>
+          <li data-status="em progresso"><span class="bullet">[/]</span> em progresso</li>
+          <li data-status="finalizado"><span class="bullet">[x]</span> finalizado</li>
+          <li data-status="arquivado"><span class="bullet">[-]</span> arquivado</li>
+        </ul>
+      </div>
+
+      <div class="sidebar-section">
+        <h3>VIBE / ATMOSFERA</h3>
+        <div id="vibeContainer" class="vibe-cloud">
+          <!-- Inserido dinamicamente via JS -->
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <p>INK &amp; STATIC v0.1</p>
+        <p>Desenvolvido para processos criativos reais.</p>
+        <button id="clearAllFilters" class="btn-text" style="display:none;">[Limpar Filtros]</button>
+      </div>
+    </aside>
+
+    <!-- Área de Conteúdo Principal -->
+    <main class="content-area">
+      <!-- Indicador de Filtros Ativos -->
+      <div id="filterIndicator" class="filter-indicator" style="display: none;">
+        <span class="indicator-text">Filtros ativos:</span>
+        <div id="activeFiltersTags" class="active-filters-tags"></div>
+        <button id="resetFiltersLink" class="reset-link">redefinir</button>
+      </div>
+
+      <!-- Grid Masonry -->
+      <div id="gallery" class="gallery" role="main" aria-label="Mural Criativo"></div>
+
+      <!-- Estado Vazio -->
+      <div id="emptyState" class="empty-state" style="display: none;">
+        <div class="empty-state-icon">Ø</div>
+        <h3>Nenhum registro encontrado</h3>
+        <p>Tente alterar seus filtros ou crie uma nova ideia para este universo.</p>
+        <button id="emptyCreateBtn" class="btn-create">+ REGISTRAR_IDEIA</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== MODAIS ==================== -->
+
+  <!-- 1. Modal de Detalhes do Pin (Zine Viewer) -->
+  <div id="pinDetailModal" class="modal" aria-hidden="true">
+    <div class="modal-overlay" onclick="closePinDetailModal()"></div>
+    <div class="modal-container detail-container zine-paper">
+      <button class="modal-close" onclick="closePinDetailModal()">&times;</button>
+
+      <div class="zine-grid">
+        <!-- Lado Esquerdo: O Conteúdo Multimídia -->
+        <div class="zine-media-side">
+          <div id="detailMediaContent" class="detail-media-wrapper">
+            <!-- Conteúdo inserido dinamicamente dependendo do tipo -->
+          </div>
+        </div>
+
+        <!-- Lado Direito: Informações Técnicas e Anotações -->
+        <div class="zine-info-side">
+          <div class="zine-header">
+            <span id="detailTypeBadge" class="zine-type-badge">TIPO: IMAGEM</span>
+            <span id="detailId" class="zine-serial">REG_ID: #042</span>
+          </div>
+
+          <h2 id="detailTitle" class="zine-title">Título do Registro</h2>
+
+          <div class="zine-meta-grid">
+            <div class="meta-item">
+              <span class="meta-label">UNIVERSO:</span>
+              <span id="detailUniverse" class="meta-value">Midnight Radio</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">STATUS:</span>
+              <select id="detailStatusSelect" class="meta-select-input" onchange="updatePinStatusFromDetail()">
+                <option value="ideia">[○] ideia</option>
+                <option value="em progresso">[/] em progresso</option>
+                <option value="finalizado">[x] finalizado</option>
+                <option value="arquivado">[-] arquivado</option>
+              </select>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">CRIADO EM:</span>
+              <span id="detailDate" class="meta-value">23/05/2026</span>
+            </div>
+          </div>
+
+          <div class="zine-divider"></div>
+
+          <!-- Bloco de Texto / Notas Pessoais -->
+          <div class="zine-notes-block">
+            <h4 class="notes-header">DIÁRIO / ANOTAÇÕES:</h4>
+            <div id="detailDescription" class="notes-content typewriter-text">
+              Minhas anotações sobre este processo criativo...
+            </div>
+          </div>
+
+          <!-- Tags Atmosféricas -->
+          <div class="zine-tags-block">
+            <h4 class="notes-header">VIBE ATMOSFÉRICA:</h4>
+            <div id="detailTags" class="detail-tags-list">
+              <!-- Inserido dinamicamente -->
+            </div>
+          </div>
+
+          <div class="zine-actions">
+            <button id="detailFavoriteBtn" class="btn-action-outline" onclick="toggleFavoriteDetail()">
+              <span class="heart-icon-btn">♥</span> <span id="detailFavoriteText">FAVORITAR</span>
+            </button>
+            <button class="btn-action-danger" onclick="deletePinFromDetail()">[EXCLUIR_REGISTRO]</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Modal de Criação de Pin -->
+  <div id="pinCreateModal" class="modal" aria-hidden="true">
+    <div class="modal-overlay" onclick="closePinCreateModal()"></div>
+    <div class="modal-container form-container typewriter-paper">
+      <button class="modal-close" onclick="closePinCreateModal()">&times;</button>
+
+      <h2 class="form-title">REGISTRAR NOVA IDEIA</h2>
+      <div class="form-sub">Inserir registro no arquivo criativo pessoal.</div>
+
+      <form id="createPinForm" onsubmit="handleCreatePinSubmit(event)">
+        <!-- Seletor de Tipo de Pin -->
+        <div class="form-group">
+          <label class="form-label">TIPO DE REGISTRO:</label>
+          <div class="type-selector-tabs">
+            <button type="button" class="type-tab active" data-type="image" onclick="setCreateFormType('image')">COLD SKETCHES [img]</button>
+            <button type="button" class="type-tab" data-type="audio" onclick="setCreateFormType('audio')">MIDNIGHT RADIO [aud]</button>
+            <button type="button" class="type-tab" data-type="text" onclick="setCreateFormType('text')">LO-FI DIARIES [txt]</button>
+            <button type="button" class="type-tab" data-type="palette" onclick="setCreateFormType('palette')">CHROMATIC PHASES [col]</button>
+            <button type="button" class="type-tab" data-type="link" onclick="setCreateFormType('link')">NET ARCHIVES [lnk]</button>
+            <button type="button" class="type-tab" data-type="video" onclick="setCreateFormType('video')">ANALOG DREAMS [vid]</button>
+          </div>
+        </div>
+
+        <!-- Campos de Texto Comuns -->
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="createTitle" class="form-label">TÍTULO DO REGISTRO:</label>
+            <input type="text" id="createTitle" required placeholder="Digite um título expressivo..."
+              class="form-input">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="createDescription" class="form-label">ANOTAÇÕES / DIÁRIO:</label>
+          <textarea id="createDescription" rows="4"
+            placeholder="Escreva sobre o processo criativo, inspiração, ideias de desenvolvimento..."
+            class="form-input typewriter-input"></textarea>
+        </div>
+
+        <!-- Inputs Dinâmicos com base no Tipo de Pin -->
+        <div class="dynamic-inputs-area">
+
+          <!-- Imagem Inputs -->
+          <div id="input-group-image" class="dynamic-input-group">
+            <label for="createImageUrl" class="form-label">URL DA IMAGEM:</label>
+            <input type="url" id="createImageUrl" placeholder="https://exemplo.com/imagem.jpg" class="form-input">
+            <div class="form-help">Ou selecione uma imagem padrão do arquivo:</div>
+            <select id="createImageDefault" class="form-input" onchange="useDefaultImage(this.value)">
+              <option value="">-- Selecionar imagem do acervo lo-fi --</option>
+              <!-- Inserido dinamicamente de img-1.jpg a img-44.jpg -->
+            </select>
+          </div>
+
+          <!-- Áudio Inputs -->
+          <div id="input-group-audio" class="dynamic-input-group" style="display:none;">
+            <label for="createAudioSynth" class="form-label">GERADOR SINTÉTICO (WEB AUDIO):</label>
+            <select id="createAudioSynth" class="form-input">
+              <option value="rain">Chuva & Ruído Rosa (Ambient Drone)</option>
+              <option value="ambient">Teclado Lo-Fi (Dreamy Synth)</option>
+              <option value="lofi">Batida Lo-Fi Inacabada (Old Tape Beat)</option>
+              <option value="space">Sinal Espacial (Oscilador Analógico)</option>
+            </select>
+            <div class="form-help" style="margin-top:8px;">Ou insira uma URL de áudio externa (MP3/Wav):</div>
+            <input type="url" id="createAudioUrl" placeholder="https://exemplo.com/audio.mp3" class="form-input">
+          </div>
+
+          <!-- Texto Inputs -->
+          <div id="input-group-text" class="dynamic-input-group" style="display:none;">
+            <label for="createPoemText" class="form-label">LETRAS / POESIA / FRASES:</label>
+            <textarea id="createPoemText" rows="5" placeholder="Escreva a letra, poema ou frase para destacar..."
+              class="form-input typewriter-input"></textarea>
+          </div>
+
+          <!-- Paleta Inputs -->
+          <div id="input-group-palette" class="dynamic-input-group" style="display:none;">
+            <label class="form-label">SELECIONE AS CORES DA PALETA (4 CORES):</label>
+            <div class="color-picker-row">
+              <input type="color" id="createPaletteColor1" value="#12150e" class="color-picker-item">
+              <input type="color" id="createPaletteColor2" value="#708259" class="color-picker-item">
+              <input type="color" id="createPaletteColor3" value="#f4f3ef" class="color-picker-item">
+              <input type="color" id="createPaletteColor4" value="#323b28" class="color-picker-item">
+            </div>
+            <div class="form-help">Ajuste as cores acima para expressar a atmosfera visual.</div>
+          </div>
+
+          <!-- Link Inputs -->
+          <div id="input-group-link" class="dynamic-input-group" style="display:none;">
+            <label for="createLinkUrl" class="form-label">URL DE REFERÊNCIA:</label>
+            <input type="url" id="createLinkUrl" placeholder="https://exemplo.com/inspiracao" class="form-input">
+            <label for="createLinkLabel" class="form-label" style="margin-top:8px;">NOME DO LINK / ARTISTA:</label>
+            <input type="text" id="createLinkLabel" placeholder="ex: Portfolio de Fulano, Vídeo do Youtube"
+              class="form-input">
+          </div>
+
+          <!-- Vídeo Inputs -->
+          <div id="input-group-video" class="dynamic-input-group" style="display:none;">
+            <label for="createVideoUrl" class="form-label">URL DO VÍDEO (MP4):</label>
+            <input type="url" id="createVideoUrl" placeholder="https://assets.mixkit.co/videos/preview/...mp4"
+              class="form-input">
+            <div class="form-help">Ou selecione uma simulação CRT interativa de osciloscópio:</div>
+            <select id="createVideoSynth" class="form-input">
+              <option value="crt-oscilloscope">Osciloscópio CRT (Linhas Verdes)</option>
+              <option value="static-noise">Ruído Analógico Estático (Televisão Antiga)</option>
+            </select>
+          </div>
+
+        </div>
+
+        <!-- Status e Tags -->
+        <div class="form-row" style="margin-top: 15px;">
+          <div class="form-group flex-1">
+            <label for="createStatus" class="form-label">STATUS CRIATIVO:</label>
+            <select id="createStatus" required class="form-input">
+              <option value="ideia">[○] ideia</option>
+              <option value="em progresso" selected>[/] em progresso</option>
+              <option value="finalizado">[x] finalizado</option>
+              <option value="arquivado">[-] arquivado</option>
+            </select>
+          </div>
+          <div class="form-group flex-1">
+            <label class="form-label">FAVORITO:</label>
+            <label class="checkbox-container">
+              <input type="checkbox" id="createFavorite">
+              <span class="checkmark"></span> Marcar como favorito
+            </label>
+          </div>
+        </div>
+
+        <!-- Tags / Atmosfera -->
+        <div class="form-group">
+          <label class="form-label">ATMOSFERA / VIBE (SELECIONE AS QUE SE APLICAM):</label>
+          <div class="tags-checkbox-grid">
+            <!-- Preenchido via JS (vibe tags) -->
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-cancel" onclick="closePinCreateModal()">[DESCARTAR]</button>
+          <button type="submit" class="btn-submit">[REGISTRAR_NO_ARQUIVO]</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Modal de Criação de Universo removido por simplificação -->
+
+  <!-- Arquivo JS Principal -->
+  <script src="script.js"></script>
+</body>
+
+</html>
