@@ -517,7 +517,7 @@ function initApp() {
   const storedPins = localStorage.getItem("creative_archive_pins");
   if (storedPins) {
     state.pins = JSON.parse(storedPins);
-    
+
     // Migração automática de dados legados do localStorage
     let migrated = false;
     state.pins.forEach(pin => {
@@ -529,7 +529,7 @@ function initApp() {
         pin.status = "arquivado";
         migrated = true;
       }
-      
+
       // 2. Sincronizar universos de acordo com o tipo
       const correctUniverse = TYPE_TO_UNIVERSE[pin.type];
       if (correctUniverse && pin.universe !== correctUniverse) {
@@ -537,7 +537,7 @@ function initApp() {
         migrated = true;
       }
     });
-    
+
     if (migrated) {
       localStorage.setItem("creative_archive_pins", JSON.stringify(state.pins));
     }
@@ -619,7 +619,7 @@ function setupEventListeners() {
     item.onclick = () => {
       const targetStatus = item.getAttribute("data-status");
       document.querySelectorAll("#statusList li").forEach(li => li.classList.remove("active"));
-      
+
       if (state.filters.status === targetStatus && targetStatus !== "all") {
         state.filters.status = "all";
         document.querySelector("#statusList li[data-status='all']").classList.add("active");
@@ -646,6 +646,7 @@ function resetAllFilters() {
     vibe: "all",
     favorites: false
   };
+
 
   // Reset inputs e classes
   document.getElementById("searchBar").value = "";

@@ -14,10 +14,10 @@
   --font-serif: 'Cormorant Garamond', serif;
   --font-mono: 'Special Elite', monospace;
   --font-sans: 'Space Grotesk', sans-serif;
-  
+
   --transition-smooth: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
   --transition-fast: all 0.15s ease;
-  
+
   /* Padrões serão definidos pelos temas */
 }
 
@@ -90,14 +90,17 @@ body.theme-petroleo {
   width: 8px;
   height: 8px;
 }
+
 ::-webkit-scrollbar-track {
   background: var(--bg-color);
   border-left: 1px solid var(--border-color);
 }
+
 ::-webkit-scrollbar-thumb {
   background: var(--border-color);
   border: 2px solid var(--bg-color);
 }
+
 ::-webkit-scrollbar-thumb:hover {
   background: var(--accent-color);
 }
@@ -123,6 +126,7 @@ body {
   pointer-events: none;
   z-index: 9999;
 }
+
 .grain-overlay::before {
   content: "";
   position: absolute;
@@ -145,7 +149,7 @@ body {
   left: 0;
   width: 100vw;
   height: 100vh;
-  box-shadow: inset 0 0 140px rgba(0,0,0,0.85);
+  box-shadow: inset 0 0 140px rgba(0, 0, 0, 0.85);
   pointer-events: none;
   z-index: 9998;
 }
@@ -206,7 +210,7 @@ header {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  border: 1px solid rgba(255,255,255,0.15);
+  border: 1px solid rgba(255, 255, 255, 0.15);
   cursor: pointer;
   transition: transform 0.2s ease, border-color 0.2s ease;
   position: relative;
@@ -221,10 +225,21 @@ header {
   box-shadow: 0 0 4px var(--text-main);
 }
 
-.dot-noir { background-color: #d1cdc4; }
-.dot-vinho { background-color: #c93b5a; }
-.dot-oliva { background-color: #72825b; }
-.dot-petroleo { background-color: #437d9f; }
+.dot-noir {
+  background-color: #d1cdc4;
+}
+
+.dot-vinho {
+  background-color: #c93b5a;
+}
+
+.dot-oliva {
+  background-color: #72825b;
+}
+
+.dot-petroleo {
+  background-color: #437d9f;
+}
 
 /* Busca Retrô */
 .search-container {
@@ -299,7 +314,8 @@ header {
   box-shadow: 2px 2px 0 var(--shadow-color);
 }
 
-.fav-toggle-btn:hover, .fav-toggle-btn.active {
+.fav-toggle-btn:hover,
+.fav-toggle-btn.active {
   border-color: var(--accent-color);
   background-color: var(--panel-bg);
   transform: translate(-1px, -1px);
@@ -365,6 +381,7 @@ header {
   .app-layout {
     flex-direction: column;
   }
+
   .sidebar {
     width: 100%;
     border-right: none;
@@ -389,6 +406,7 @@ header {
   align-items: center;
   margin-bottom: 10px;
 }
+
 .sidebar-header h3 {
   margin-bottom: 0;
 }
@@ -520,6 +538,7 @@ header {
   text-transform: uppercase;
   margin-top: 4px;
 }
+
 .btn-text:hover {
   text-decoration: underline;
 }
@@ -558,7 +577,7 @@ header {
 }
 
 .filter-tag-badge {
-  background-color: rgba(255,255,255,0.05);
+  background-color: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--border-color);
   padding: 2px 6px;
   display: flex;
@@ -574,6 +593,7 @@ header {
   cursor: pointer;
   font-weight: bold;
 }
+
 .filter-tag-badge button:hover {
   color: var(--heart-active);
 }
@@ -599,6 +619,8 @@ header {
     column-width: 100%;
   }
 }
+
+
 
 /* Estado Vazio */
 .empty-state {
@@ -636,7 +658,8 @@ header {
 .pin-wrapper {
   break-inside: avoid;
   margin-bottom: 24px;
-  padding-top: 8px; /* Fornece espaço para a fita adesiva que se projeta para cima */
+  padding-top: 8px;
+  /* Fornece espaço para a fita adesiva que se projeta para cima */
 }
 
 .pin {
@@ -674,7 +697,7 @@ header {
   z-index: 10;
   pointer-events: none;
   backdrop-filter: blur(1px);
-  box-shadow: inset 0 0 2px rgba(255,255,255,0.05);
+  box-shadow: inset 0 0 2px rgba(255, 255, 255, 0.05);
 }
 
 /* Pin Header (Tipo & Categoria) */
@@ -722,7 +745,7 @@ header {
 .pin-footer {
   padding: 12px;
   border-top: 1px solid var(--border-color);
-  background-color: rgba(0,0,0,0.1);
+  background-color: rgba(0, 0, 0, 0.1);
 }
 
 .pin-title-row {
@@ -815,7 +838,7 @@ header {
   background-color: #151515;
   padding: 10px;
   position: relative;
-  box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8);
 }
 
 .cassette-label {
@@ -831,7 +854,7 @@ header {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  box-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+  box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
 }
 
 .cassette-wheels {
@@ -865,7 +888,9 @@ header {
 }
 
 @keyframes spin {
-  100% { transform: rotate(360deg); }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 .audio-controls-row {
@@ -916,15 +941,35 @@ header {
 }
 
 /* Alturas variadas para simular onda */
-.wave-bar:nth-child(2) { animation-delay: 0.1s; }
-.wave-bar:nth-child(3) { animation-delay: 0.25s; }
-.wave-bar:nth-child(4) { animation-delay: 0.05s; }
-.wave-bar:nth-child(5) { animation-delay: 0.3s; }
-.wave-bar:nth-child(6) { animation-delay: 0.15s; }
+.wave-bar:nth-child(2) {
+  animation-delay: 0.1s;
+}
+
+.wave-bar:nth-child(3) {
+  animation-delay: 0.25s;
+}
+
+.wave-bar:nth-child(4) {
+  animation-delay: 0.05s;
+}
+
+.wave-bar:nth-child(5) {
+  animation-delay: 0.3s;
+}
+
+.wave-bar:nth-child(6) {
+  animation-delay: 0.15s;
+}
 
 @keyframes bounce {
-  0% { height: 20%; }
-  100% { height: 100%; background-color: var(--accent-color); }
+  0% {
+    height: 20%;
+  }
+
+  100% {
+    height: 100%;
+    background-color: var(--accent-color);
+  }
 }
 
 .audio-time {
@@ -1001,7 +1046,7 @@ header {
   transform: translateX(-50%);
   font-size: 0.55rem;
   font-family: var(--font-mono);
-  background: rgba(0,0,0,0.7);
+  background: rgba(0, 0, 0, 0.7);
   color: #fff;
   padding: 1px 3px;
   border-radius: 2px;
@@ -1077,7 +1122,7 @@ header {
   width: 100%;
   height: 100%;
   position: relative;
-  box-shadow: inset 0 0 30px rgba(0,0,0,1);
+  box-shadow: inset 0 0 30px rgba(0, 0, 0, 1);
 }
 
 .crt-video {
@@ -1099,15 +1144,11 @@ header {
 .crt-scanlines {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    rgba(18, 16, 16, 0) 50%, 
-    rgba(0, 0, 0, 0.25) 50%
-  ), linear-gradient(
-    90deg, 
-    rgba(255, 0, 0, 0.06), 
-    rgba(0, 255, 0, 0.02), 
-    rgba(0, 0, 255, 0.06)
-  );
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%,
+      rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg,
+      rgba(255, 0, 0, 0.06),
+      rgba(0, 255, 0, 0.02),
+      rgba(0, 0, 255, 0.06));
   background-size: 100% 4px, 3px 100%;
   pointer-events: none;
   z-index: 2;
@@ -1124,9 +1165,17 @@ header {
 }
 
 @keyframes flicker {
-  0% { opacity: 0.18; }
-  50% { opacity: 0.22; }
-  100% { opacity: 0.18; }
+  0% {
+    opacity: 0.18;
+  }
+
+  50% {
+    opacity: 0.22;
+  }
+
+  100% {
+    opacity: 0.18;
+  }
 }
 
 .crt-badge {
@@ -1136,7 +1185,7 @@ header {
   font-family: var(--font-mono);
   font-size: 0.55rem;
   color: #00ff00;
-  background-color: rgba(0,0,0,0.8);
+  background-color: rgba(0, 0, 0, 0.8);
   padding: 1px 4px;
   border-radius: 2px;
   z-index: 4;
@@ -1346,7 +1395,7 @@ header {
 .zine-type-badge {
   border: 1px solid var(--border-color);
   padding: 2px 8px;
-  background: rgba(255,255,255,0.02);
+  background: rgba(255, 255, 255, 0.02);
 }
 
 .zine-title {
@@ -1360,7 +1409,7 @@ header {
   display: grid;
   grid-template-columns: 1fr;
   gap: 10px;
-  background-color: rgba(0,0,0,0.15);
+  background-color: rgba(0, 0, 0, 0.15);
   padding: 14px;
   border: 1px dashed var(--border-color);
 }
@@ -1458,12 +1507,12 @@ header {
 
 .btn-action-outline:hover {
   border-color: var(--accent-color);
-  transform: translate(-1px,-1px);
+  transform: translate(-1px, -1px);
   box-shadow: 3px 3px 0 var(--shadow-color);
 }
 
 .btn-action-outline:active {
-  transform: translate(1px,1px);
+  transform: translate(1px, 1px);
   box-shadow: 1px 1px 0 var(--shadow-color);
 }
 
@@ -1517,8 +1566,13 @@ header {
   gap: 16px;
 }
 
-.flex-1 { flex: 1; }
-.flex-2 { flex: 2; }
+.flex-1 {
+  flex: 1;
+}
+
+.flex-2 {
+  flex: 2;
+}
 
 @media (max-width: 600px) {
   .form-row {
@@ -1608,7 +1662,7 @@ header {
 
 /* Área de inputs dinâmicos */
 .dynamic-inputs-area {
-  background-color: rgba(0,0,0,0.1);
+  background-color: rgba(0, 0, 0, 0.1);
   border: 1px dashed var(--border-color);
   padding: 16px;
   margin: 10px 0;
@@ -1646,7 +1700,7 @@ header {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 8px;
-  background-color: rgba(0,0,0,0.1);
+  background-color: rgba(0, 0, 0, 0.1);
   padding: 12px;
   border: 1px solid var(--border-color);
 }
@@ -1676,7 +1730,7 @@ header {
   cursor: pointer;
 }
 
-.tag-checkbox-label input:checked + span {
+.tag-checkbox-label input:checked+span {
   color: var(--accent-color);
   font-weight: bold;
 }
