@@ -1,15 +1,13 @@
-/* ==========================================================================
-   ARQUIVO CRIATIVO - LOGICA E SISTEMA DE ESTADO (script.js)
-   ========================================================================== */
 
-/// ==================== 1. CONFIGURAÇÕES & DADOS SEMENTE ====================
-const DEFAULT_UNIVERSES = ["COLD SKETCHES", "MIDNIGHT RADIO", "LO-FI DIARIES", "ANALOG DREAMS", "NET ARCHIVES", "STATIC ECHOES"];
+
+
+// config e dados iniciais
+const DEFAULT_UNIVERSES = ["COLD SKETCHES", "MIDNIGHT RADIO", "LO-FI DIARIES", "ANALOG DREAMS", "NET ARCHIVES"];
 const TYPE_TO_UNIVERSE = {
   image: "COLD SKETCHES",
   audio: "MIDNIGHT RADIO",
   text: "LO-FI DIARIES",
   video: "ANALOG DREAMS",
-  static: "STATIC ECHOES",
   link: "NET ARCHIVES"
 };
 
@@ -20,29 +18,23 @@ const TYPE_SUBTYPES = {
   image: ["polaroid", "collage"],
   audio: ["voice", "upload"],
   text: ["diary", "list"],
-  static: ["ascii", "synth", "crt"],
   link: ["bookmark", "youtube"],
   video: ["gif", "upload"]
 };
 const SUBTYPE_LABELS = {
   polaroid: "Foto Polaroid Única [img]",
   collage: "Colagem de Scrapbook (até 3 imgs) [colg]",
-  ascii: "Arte ASCII Monospace [txt/art]",
-  synth: "Gerador Sintético Web Audio [aud]",
   voice: "Gravar Nota de Voz (Microfone) [rec]",
   upload: "Carregar Arquivo Local (MP3/WAV/MP4) [file]",
   diary: "Nota de Diário datilografada [txt]",
   list: "Lista de Tarefas interativa [list]",
-  swatch: "Paleta de 4 Cores copiável [swat]",
-  gradient: "Degradê de 2 Cores [grad]",
   bookmark: "Link de Referência clássico [link]",
   youtube: "Vídeo do YouTube incorporado [yt]",
-  crt: "Osciloscópio CRT analógico [crt]",
   gif: "GIF Animado em Loop [gif]"
 };
 const DEFAULT_VIBES = ["nostalgic", "lonely", "rain", "midnight", "dreamy", "noisy", "decay", "projeto-zine", "album-single"];
 
-// Fallbacks de imagens em formato SVG Data URL offline-first para o design system ink&static
+
 const SVG_PLACEHOLDER = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'><rect width='100%' height='100%' fill='%23151717'/><line x1='0' y1='0' x2='400' y2='400' stroke='%232b2e2e' stroke-width='2'/><line x1='400' y1='0' x2='0' y2='400' stroke='%232b2e2e' stroke-width='2'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='14' fill='%23808383'>[REGISTRO_VISUAL]</text></svg>";
 
 const MOCK_IMG_ALBUM = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'><rect width='100%' height='100%' fill='%23151717'/><circle cx='200' cy='200' r='120' fill='none' stroke='%232b2e2e' stroke-width='8'/><circle cx='200' cy='200' r='90' fill='none' stroke='%23808383' stroke-width='2' stroke-dasharray='5,5'/><circle cx='200' cy='200' r='60' fill='none' stroke='%232b2e2e' stroke-width='4'/><circle cx='200' cy='200' r='20' fill='%23d1cdc4'/><text x='50%' y='90%' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='12' fill='%23808383'>[CAPA_DE_ALBUM_REG]</text></svg>";
@@ -72,20 +64,6 @@ const MOCK_PINS = [
     createdAt: "2026-05-18T23:12:00-03:00"
   },
   {
-    id: "reg-2",
-    title: "Midnight Rain Rhodes",
-    type: "static",
-    subtype: "synth",
-    universe: "STATIC ECHOES",
-    status: "em progresso",
-    favorite: false,
-    vibes: ["rain", "lonely", "melancholic"],
-    audioSynth: "rain",
-    audioUrl: "",
-    description: "Rascunho de piano elétrico Rhodes com ruído de chuva no fundo. Gravado às 3h da manhã em fita cassette. Falta estruturar o refrão e adicionar guitarras.",
-    createdAt: "2026-05-20T03:45:00-03:00"
-  },
-  {
     id: "reg-3",
     title: "Rascunho de Letra - Eco do Silêncio",
     type: "text",
@@ -97,19 +75,6 @@ const MOCK_PINS = [
     textContent: "as luzes da avenida\npiscam sem pressa\num eco do silêncio\nque você deixou aqui\ngravado em fitas velhas\nque ninguém mais vai ouvir.",
     description: "Esboço de letra escrito no trem sob chuva leve. Vibe nostálgica e intimista. Talvez vire letra para o Universo Midnight Radio.",
     createdAt: "2026-05-22T18:30:00-03:00"
-  },
-  {
-    id: "reg-4",
-    title: "Atmosfera Cromática Inverno",
-    type: "static",
-    subtype: "ascii",
-    universe: "STATIC ECHOES",
-    status: "finalizado",
-    favorite: true,
-    vibes: ["decay", "melancholic"],
-    asciiContent: " [■] #12150E \n [■] #313829 \n [■] #72825B \n [■] #F5F4EF ",
-    description: "Paleta cromática convertida em representação monospace com as cores extraídas do inverno.",
-    createdAt: "2026-05-15T10:15:00-03:00"
   },
   {
     id: "reg-5",
@@ -126,20 +91,6 @@ const MOCK_PINS = [
     createdAt: "2026-05-10T14:22:00-03:00"
   },
   {
-    id: "reg-6",
-    title: "Oscilador CRT Estático",
-    type: "static",
-    subtype: "crt",
-    universe: "STATIC ECHOES",
-    status: "em progresso",
-    favorite: false,
-    vibes: ["noisy", "neon"],
-    videoSynth: "crt-oscilloscope",
-    videoUrl: "",
-    description: "Experimento com sinal analógico direto no osciloscópio CRT. Capturado em fita VHS antiga com distorção de tracking na imagem.",
-    createdAt: "2026-05-19T21:05:00-03:00"
-  },
-  {
     id: "reg-7",
     title: "Ilustração Digitalizada #09",
     type: "image",
@@ -151,20 +102,6 @@ const MOCK_PINS = [
     imageUrl: MOCK_IMG_SKETCH,
     description: "Sketch de caneta digitalizado e levemente dessaturado. Expressa a solidão urbana e sensação analógica digital que procuro nessa era.",
     createdAt: "2026-05-21T11:40:00-03:00"
-  },
-  {
-    id: "reg-8",
-    title: "Lofi Beat Inacabado #12",
-    type: "static",
-    subtype: "synth",
-    universe: "STATIC ECHOES",
-    status: "em progresso",
-    favorite: true,
-    vibes: ["warm", "dreamy"],
-    audioSynth: "lofi",
-    audioUrl: "",
-    description: "Drum machine 808 lenta combinada com um filtro passa-baixa forte. Adicionado ruído de estática e teclados esparsos.",
-    createdAt: "2026-05-23T01:10:00-03:00"
   },
   {
     id: "reg-9",
@@ -181,7 +118,8 @@ const MOCK_PINS = [
   }
 ];
 
-// ==================== 2. ESTADO DO APLICATIVO ====================
+
+// estado global do app
 let state = {
   pins: [],
   universes: [],
@@ -196,11 +134,11 @@ let state = {
   },
   activeTheme: "noir",
   playingPinId: null,
-  currentSynth: null,
   externalAudio: null
 };
 
-// ==================== DATABASE AUXILIAR: INDEXEDDB (MediaStorage) ====================
+
+// controle de midias locais com indexeddb
 class MediaStorage {
   constructor() {
     this.dbName = "creative_archive_media";
@@ -263,7 +201,7 @@ class MediaStorage {
       const request = store.get(key);
 
       request.onsuccess = (e) => {
-        resolve(e.target.result); // Returns the Blob
+        resolve(e.target.result); 
       };
 
       request.onerror = (e) => {
@@ -295,7 +233,7 @@ class MediaStorage {
 
 const mediaStorage = new MediaStorage();
 
-// Helper para resolver src locais ou normais de forma assíncrona e transparente
+
 function resolveMediaSrc(srcString, element, property = "src") {
   if (!srcString) return;
 
@@ -316,15 +254,14 @@ function resolveMediaSrc(srcString, element, property = "src") {
   }
 }
 
-// Helpers para Subtipos
+
 function getDefaultSubtype(type) {
   switch (type) {
     case "image": return "polaroid";
-    case "audio": return "synth";
+    case "audio": return "upload";
     case "text": return "diary";
-    case "palette": return "swatch";
     case "link": return "bookmark";
-    case "video": return "crt";
+    case "video": return "gif";
     default: return "";
   }
 }
@@ -340,14 +277,14 @@ function getYouTubeEmbedUrl(url) {
   return videoId ? `https://www.youtube-nocookie.com/embed/${videoId}` : "";
 }
 
-// Lógica de Drag & Drop
+
 function setupDragDropZone(zoneId, inputId, previewId) {
   const zone = document.getElementById(zoneId);
   const input = document.getElementById(inputId);
   const preview = document.getElementById(previewId);
   if (!zone || !input) return;
 
-  // Parar propagação para evitar loops de clique infinitos devido ao aninhamento
+  
   input.onclick = (e) => {
     e.stopPropagation();
   };
@@ -501,7 +438,7 @@ function setupEditDragDropZones(pin) {
   }
 }
 
-// Lógica do Gravador de Voz
+
 let mediaRecorder = null;
 let audioChunks = [];
 let recordingInterval = null;
@@ -666,385 +603,33 @@ function setupEditVoiceRecorder() {
 }
 
 
-// ==================== 3. SINTETIZADOR WEB AUDIO API ====================
-class RetroSynth {
-  constructor() {
-    this.audioCtx = null;
-    this.nodes = [];
-    this.isPlaying = false;
-    this.intervalId = null;
-    this.type = "";
-  }
 
-  init() {
-    if (!this.audioCtx) {
-      this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    }
-    if (this.audioCtx.state === 'suspended') {
-      this.audioCtx.resume();
-    }
-  }
 
-  play(type) {
-    this.init();
-    this.stop();
-    this.isPlaying = true;
-    this.type = type;
 
-    if (type === 'rain') {
-      this.playRainHiss();
-    } else if (type === 'ambient') {
-      this.playAmbientPad();
-    } else if (type === 'lofi') {
-      this.playLofiBeat();
-    } else if (type === 'space') {
-      this.playSpaceOscillator();
-    }
-  }
 
-  stop() {
-    this.isPlaying = false;
-    if (this.intervalId) {
-      clearInterval(this.intervalId);
-      this.intervalId = null;
-    }
-    this.nodes.forEach(node => {
-      try { node.stop(); } catch (e) { }
-      try { node.disconnect(); } catch (e) { }
-    });
-    this.nodes = [];
-  }
-
-  // Sintetizador 1: Chuva e Estática de Fita (Ambient Noise)
-  playRainHiss() {
-    // Ruído Rosa/Branco simulado
-    const bufferSize = this.audioCtx.sampleRate * 2;
-    const buffer = this.audioCtx.createBuffer(1, bufferSize, this.audioCtx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) {
-      data[i] = Math.random() * 2 - 1;
-    }
-
-    const noiseSource = this.audioCtx.createBufferSource();
-    noiseSource.buffer = buffer;
-    noiseSource.loop = true;
-
-    const lowpass = this.audioCtx.createBiquadFilter();
-    lowpass.type = 'lowpass';
-    lowpass.frequency.setValueAtTime(750, this.audioCtx.currentTime);
-
-    const noiseGain = this.audioCtx.createGain();
-    noiseGain.gain.setValueAtTime(0.06, this.audioCtx.currentTime);
-
-    noiseSource.connect(lowpass);
-    lowpass.connect(noiseGain);
-    noiseGain.connect(this.audioCtx.destination);
-
-    noiseSource.start();
-    this.nodes.push(noiseSource);
-
-    // Chords progressivos lentos
-    const chords = [
-      [130.81, 164.81, 196.00, 246.94], // Cmaj7
-      [146.83, 174.61, 220.00, 261.63], // Dm7
-      [164.81, 196.00, 246.94, 293.66], // Em7
-      [130.81, 174.61, 220.00, 261.63]  // Fmaj7
-    ];
-    let idx = 0;
-
-    const playChord = () => {
-      if (!this.isPlaying) return;
-      const now = this.audioCtx.currentTime;
-      const chord = chords[idx];
-      idx = (idx + 1) % chords.length;
-
-      const chordGain = this.audioCtx.createGain();
-      chordGain.gain.setValueAtTime(0, now);
-      chordGain.gain.linearRampToValueAtTime(0.03, now + 1.2);
-      chordGain.gain.linearRampToValueAtTime(0, now + 3.8);
-
-      const filter = this.audioCtx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(450, now);
-
-      chord.forEach(freq => {
-        const osc = this.audioCtx.createOscillator();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, now);
-        osc.connect(filter);
-        osc.start(now);
-        osc.stop(now + 4);
-        this.nodes.push(osc);
-      });
-
-      filter.connect(chordGain);
-      chordGain.connect(this.audioCtx.destination);
-    };
-
-    playChord();
-    this.intervalId = setInterval(playChord, 4000);
-  }
-
-  // Sintetizador 2: Teclado Ambient (Dreamy Sine Notes)
-  playAmbientPad() {
-    const delay = this.audioCtx.createDelay(1.0);
-    delay.delayTime.value = 0.5;
-    const delayGain = this.audioCtx.createGain();
-    delayGain.gain.value = 0.35;
-
-    delay.connect(delayGain);
-    delayGain.connect(delay);
-    delayGain.connect(this.audioCtx.destination);
-
-    const scale = [196.00, 220.00, 261.63, 293.66, 329.63, 392.00, 440.00, 523.25]; // Sol maior pentatônico
-
-    const playNote = () => {
-      if (!this.isPlaying) return;
-      const now = this.audioCtx.currentTime;
-      const noteFreq = scale[Math.floor(Math.random() * scale.length)];
-
-      const osc = this.audioCtx.createOscillator();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(noteFreq, now);
-
-      const oscGain = this.audioCtx.createGain();
-      oscGain.gain.setValueAtTime(0, now);
-      oscGain.gain.linearRampToValueAtTime(0.035, now + 0.1);
-      oscGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.5);
-
-      osc.connect(oscGain);
-      oscGain.connect(this.audioCtx.destination);
-      oscGain.connect(delay);
-
-      osc.start(now);
-      osc.stop(now + 1.6);
-      this.nodes.push(osc);
-    };
-
-    playNote();
-    this.intervalId = setInterval(playNote, 700);
-  }
-
-  // Sintetizador 3: Batida Lo-Fi Lenta
-  playLofiBeat() {
-    let step = 0;
-
-    const runBeat = () => {
-      if (!this.isPlaying) return;
-      const now = this.audioCtx.currentTime;
-
-      // Kick (Bumbo) nos passos 0 e 4
-      if (step === 0 || step === 4) {
-        const osc = this.audioCtx.createOscillator();
-        const gain = this.audioCtx.createGain();
-        osc.frequency.setValueAtTime(140, now);
-        osc.frequency.exponentialRampToValueAtTime(45, now + 0.15);
-        gain.gain.setValueAtTime(0.18, now);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
-        osc.connect(gain);
-        gain.connect(this.audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.25);
-      }
-
-      // Caixa Filtrada (Snare) nos passos 2 e 6
-      if (step === 2 || step === 6) {
-        const osc = this.audioCtx.createOscillator();
-        const filter = this.audioCtx.createBiquadFilter();
-        const gain = this.audioCtx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(180, now);
-        filter.type = 'bandpass';
-        filter.frequency.value = 650;
-        gain.gain.setValueAtTime(0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
-
-        osc.connect(filter);
-        filter.connect(gain);
-        gain.connect(this.audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.2);
-      }
-
-      // Teclas Melancólicas Esparsas
-      if (step === 0) {
-        const chord = [220.00, 261.63, 329.63]; // Am
-        chord.forEach(freq => {
-          const osc = this.audioCtx.createOscillator();
-          const filter = this.audioCtx.createBiquadFilter();
-          const gain = this.audioCtx.createGain();
-
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now);
-          filter.type = 'lowpass';
-          filter.frequency.setValueAtTime(380, now);
-
-          gain.gain.setValueAtTime(0, now);
-          gain.gain.linearRampToValueAtTime(0.025, now + 0.3);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.0);
-
-          osc.connect(filter);
-          filter.connect(gain);
-          gain.connect(this.audioCtx.destination);
-
-          osc.start(now);
-          osc.stop(now + 2.2);
-          this.nodes.push(osc);
-        });
-      }
-
-      step = (step + 1) % 8;
-    };
-
-    runBeat();
-    this.intervalId = setInterval(runBeat, 360);
-  }
-
-  // Sintetizador 4: Oscilador Espacial Analógico
-  playSpaceOscillator() {
-    const now = this.audioCtx.currentTime;
-
-    const mainOsc = this.audioCtx.createOscillator();
-    mainOsc.type = 'triangle';
-    mainOsc.frequency.setValueAtTime(260, now);
-
-    const lfo = this.audioCtx.createOscillator();
-    lfo.frequency.setValueAtTime(1.8, now); // Modulador 1.8 Hz
-
-    const lfoGain = this.audioCtx.createGain();
-    lfoGain.gain.setValueAtTime(15, now); // Amplitude de LFO
-
-    const filter = this.audioCtx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(500, now);
-
-    const mainGain = this.audioCtx.createGain();
-    mainGain.gain.setValueAtTime(0.035, now);
-
-    lfo.connect(lfoGain);
-    lfoGain.connect(mainOsc.frequency);
-    mainOsc.connect(filter);
-    filter.connect(mainGain);
-    mainGain.connect(this.audioCtx.destination);
-
-    lfo.start(now);
-    mainOsc.start(now);
-
-    this.nodes.push(lfo);
-    this.nodes.push(mainOsc);
-  }
-}
-
-// Instanciar tocador de synth global
-state.currentSynth = new RetroSynth();
-
-// ==================== 4. ANIMAÇÕES EM CANVAS (CRT & OUTROS) ====================
-const activeCanvasLoops = new Map();
-
-function startCanvasAnimation(canvasId, type) {
-  const canvas = document.getElementById(canvasId);
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-
-  // Cancelar loop se já existir
-  if (activeCanvasLoops.has(canvasId)) {
-    cancelAnimationFrame(activeCanvasLoops.get(canvasId));
-  }
-
-  let frame = 0;
-
-  function render() {
-    if (!document.getElementById(canvasId)) {
-      activeCanvasLoops.delete(canvasId);
-      return; // Elemento removido do DOM
-    }
-
-    ctx.fillStyle = "#0c0f0f";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    if (type === "crt-oscilloscope") {
-      // Desenhar grade técnica no fundo
-      ctx.strokeStyle = "rgba(0, 255, 0, 0.05)";
-      ctx.lineWidth = 1;
-      for (let i = 20; i < canvas.width; i += 20) {
-        ctx.beginPath();
-        ctx.moveTo(i, 0);
-        ctx.lineTo(i, canvas.height);
-        ctx.stroke();
-      }
-      for (let i = 20; i < canvas.height; i += 20) {
-        ctx.beginPath();
-        ctx.moveTo(0, i);
-        ctx.lineTo(canvas.width, i);
-        ctx.stroke();
-      }
-
-      // Desenhar onda verde estilo osciloscópio
-      ctx.strokeStyle = "#00ff77";
-      ctx.lineWidth = 2;
-      ctx.shadowBlur = 8;
-      ctx.shadowColor = "#00ff77";
-      ctx.beginPath();
-
-      for (let x = 0; x < canvas.width; x++) {
-        // Multiplas frequências somadas para fazer uma onda complexa e orgânica
-        const y = canvas.height / 2 +
-          Math.sin(x * 0.02 + frame * 0.1) * 20 +
-          Math.sin(x * 0.08 - frame * 0.2) * 5 +
-          (Math.random() - 0.5) * 2; // Ruído estático
-        if (x === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-      ctx.shadowBlur = 0; // reset
-
-    } else if (type === "static-noise") {
-      // Desenhar ruído cinza analógico rápido (TV sem sinal)
-      const imgData = ctx.createImageData(canvas.width, canvas.height);
-      const buffer = new Uint32Array(imgData.data.buffer);
-      for (let i = 0; i < buffer.length; i++) {
-        const val = (Math.random() * 255) | 0;
-        // Padrão de cinza lo-fi com ligeiro tom verde
-        buffer[i] = (255 << 24) | (val << 16) | (((val * 1.05) | 0) << 8) | val;
-      }
-      ctx.putImageData(imgData, 0, 0);
-
-      // Adicionar barra de interferência escura que sobe
-      ctx.fillStyle = "rgba(0,0,0,0.15)";
-      const barY = (frame * 1.5) % canvas.height;
-      ctx.fillRect(0, barY, canvas.width, 30);
-    }
-
-    frame++;
-    activeCanvasLoops.set(canvasId, requestAnimationFrame(render));
-  }
-
-  render();
-}
-
-// ==================== 5. INICIALIZAÇÃO DE DADOS & STORAGE ====================
+// inicializacao do sistema
 function initApp() {
-  // Carregar temas e dados do LocalStorage
+  
   const storedTheme = localStorage.getItem("creative_archive_theme");
   if (storedTheme) {
     setTheme(storedTheme);
   }
 
-  // Inicializar IndexedDB para mídias
+  
   mediaStorage.init().then(() => {
-    // Universos são estáticos e fixos mapeados de forma 1:1 para tipos de arquivos
+    
     state.universes = [...DEFAULT_UNIVERSES];
 
-    // Carregar coleções/vibes
+    
     const storedCollections = localStorage.getItem("creative_archive_collections");
     if (storedCollections) {
       state.collections = JSON.parse(storedCollections);
     } else {
-      // Inicializar com coleções padrão
+      
       const initialSeed = ["nostalgic", "lonely", "rain", "midnight", "dreamy", "noisy", "decay", "projeto-zine", "album-single"];
       const existingPinsVibes = new Set();
       
-      // Ler vibes dos pins existentes se houver
+      
       const storedPinsData = localStorage.getItem("creative_archive_pins");
       if (storedPinsData) {
         try {
@@ -1072,10 +657,10 @@ function initApp() {
     if (storedPins) {
       state.pins = JSON.parse(storedPins);
 
-      // Migração automática de dados legados do localStorage
+      
       let migrated = false;
       state.pins.forEach(pin => {
-        // 1. Migrar status legados
+        
         if (pin.status === "refinando") {
           pin.status = "em progresso";
           migrated = true;
@@ -1084,23 +669,7 @@ function initApp() {
           migrated = true;
         }
 
-        // 2. Migrar subtipos ascii, synth, crt para tipo "static" e universo "STATIC ECHOES"
-        if (pin.subtype === "ascii" || pin.subtype === "synth" || pin.subtype === "crt") {
-          if (pin.type !== "static" || pin.universe !== "STATIC ECHOES") {
-            pin.type = "static";
-            pin.universe = "STATIC ECHOES";
-            migrated = true;
-          }
-        }
-
-        // 3. Migrar paletas legadas (type: "palette") para tipo "static" e subtipo "ascii"
-        if (pin.type === "palette") {
-          pin.type = "static";
-          pin.subtype = "ascii";
-          pin.universe = "STATIC ECHOES";
-          pin.asciiContent = `[PALETA ANTERIOR DE CORES]\n${(pin.paletteColors || []).join(' | ')}`;
-          migrated = true;
-        }
+        
       });
 
       if (migrated) {
@@ -1111,24 +680,24 @@ function initApp() {
       localStorage.setItem("creative_archive_pins", JSON.stringify(state.pins));
     }
 
-    // Desenhar barras laterais e nuvem de tags
+    
     renderSidebarUniverses();
     renderVibeCloud();
 
-    // Renderizar grid inicial
+    
     renderGallery();
 
-    // Setup dos eventos de clique nos elementos estáticos
+    
     setupEventListeners();
 
-    // Renderizar checkboxes de vibes no formulário de criação
+    
     renderFormVibeCheckboxes();
 
-    // Setup de drag and drop na tela de criação e gravador de voz
+    
     setupAllDragDropZones();
     setupVoiceRecorder();
 
-    // Inicializar selects customizados na interface inicial
+    
     initCustomSelects();
   }).catch(err => {
     console.error("Erro crítico ao inicializar o banco IndexedDB:", err);
@@ -1141,24 +710,48 @@ function saveState() {
   localStorage.setItem("creative_archive_collections", JSON.stringify(state.collections));
 }
 
-// Alternar temas cromáticos
 window.setTheme = function (theme) {
   document.body.classList.remove("theme-noir", "theme-vinho", "theme-oliva", "theme-petroleo");
   document.body.classList.add(`theme-${theme}`);
   state.activeTheme = theme;
   localStorage.setItem("creative_archive_theme", theme);
 
-  // Atualizar pontos do seletor
   document.querySelectorAll(".theme-dot").forEach(dot => {
     dot.classList.remove("active");
   });
-  const activeDot = document.querySelector(`.dot-${theme}`);
-  if (activeDot) activeDot.classList.add("active");
+  document.querySelectorAll(`.dot-${theme}`).forEach(dot => {
+    dot.classList.add("active");
+  });
 };
 
-// ==================== 6. GERENCIAMENTO DE EVENTOS ====================
+
+// escuta de eventos do dom
 function setupEventListeners() {
-  // Busca
+  const menuToggleBtn = document.getElementById("menuToggleBtn");
+  const sidebar = document.querySelector(".sidebar");
+  const sidebarOverlay = document.getElementById("sidebarOverlay");
+
+  if (menuToggleBtn && sidebar && sidebarOverlay) {
+    const toggleMenu = () => {
+      sidebar.classList.toggle("active");
+      sidebarOverlay.classList.toggle("active");
+      menuToggleBtn.classList.toggle("active");
+    };
+
+    menuToggleBtn.onclick = toggleMenu;
+    sidebarOverlay.onclick = toggleMenu;
+
+    sidebar.querySelectorAll(".sidebar-list li, .vibe-tag").forEach(item => {
+      item.addEventListener("click", () => {
+        if (window.innerWidth < 768) {
+          sidebar.classList.remove("active");
+          sidebarOverlay.classList.remove("active");
+          menuToggleBtn.classList.remove("active");
+        }
+      });
+    });
+  }
+  
   const searchBar = document.getElementById("searchBar");
   const searchClearBtn = document.getElementById("searchClearBtn");
 
@@ -1175,7 +768,7 @@ function setupEventListeners() {
     renderGallery();
   };
 
-  // Botão de Favoritos no Header
+  
   const favoritesToggle = document.getElementById("favoritesToggle");
   favoritesToggle.onclick = () => {
     state.filters.favorites = !state.filters.favorites;
@@ -1183,11 +776,11 @@ function setupEventListeners() {
     renderGallery();
   };
 
-  // Novo Pin Trigger
+  
   document.getElementById("openCreateModalBtn").onclick = () => openPinCreateModal();
   document.getElementById("emptyCreateBtn").onclick = () => openPinCreateModal();
 
-  // Filtro de Status
+  
   document.querySelectorAll("#statusList li").forEach(item => {
     item.onclick = () => {
       const targetStatus = item.getAttribute("data-status");
@@ -1204,15 +797,15 @@ function setupEventListeners() {
     };
   });
 
-  // Botão Limpar Filtros
+  
   document.getElementById("clearAllFilters").onclick = () => resetAllFilters();
   document.getElementById("resetFiltersLink").onclick = () => resetAllFilters();
 
-  // Setup do Listener para criar coleções inline
+  
   setupNewCollectionListener();
 }
 
-// Redefinir todos os filtros da interface
+
 function resetAllFilters() {
   state.filters = {
     search: "",
@@ -1224,7 +817,7 @@ function resetAllFilters() {
   };
 
 
-  // Reset inputs e classes
+  
   document.getElementById("searchBar").value = "";
   document.getElementById("searchClearBtn").style.display = "none";
 
@@ -1238,14 +831,15 @@ function resetAllFilters() {
   renderGallery();
 }
 
-// ==================== 7. RENDERIZADORES DE INTERFACE E CONTROLES ====================
 
-// Listar universos no painel lateral
+
+
+// renderizar universos na lateral
 function renderSidebarUniverses() {
   const ul = document.getElementById("universeList");
   ul.innerHTML = "";
 
-  // Adicionar a opção "Todos os Universos"
+  
   const liAll = document.createElement("li");
   liAll.setAttribute("data-univ", "all");
   liAll.innerHTML = `<span class="bullet">[⊙]</span> TODOS OS REGISTROS`;
@@ -1273,14 +867,15 @@ function selectUniverse(uni) {
   renderGallery();
 }
 
-// Desenhar nuvem de vibes atmosféricas
-// Desenhar nuvem de vibes atmosféricas / coleções
+
+
+// renderizar nuvem de vibes e colecoes
 function renderVibeCloud() {
   const container = document.getElementById("vibeContainer");
   if (!container) return;
   container.innerHTML = "";
 
-  // Pill de "TODAS"
+  
   const tagAll = document.createElement("span");
   tagAll.className = `vibe-tag ${state.filters.vibe === "all" ? "active" : ""}`;
   tagAll.textContent = "todas_as_coleções";
@@ -1315,7 +910,7 @@ function selectVibe(vibe) {
   renderGallery();
 }
 
-// Renderiza a nuvem de checkbox de vibes no Modal Criar Pin
+
 function renderFormVibeCheckboxes() {
   const container = document.querySelector(".tags-checkbox-grid");
   if (!container) return;
@@ -1331,7 +926,7 @@ function renderFormVibeCheckboxes() {
   });
 }
 
-// LÓGICA DE COLEÇÕES DINÂMICAS INLINE
+
 window.toggleNewCollectionInput = function () {
   const container = document.getElementById("newCollectionInputContainer");
   const input = document.getElementById("newCollectionInput");
@@ -1363,7 +958,7 @@ function setupNewCollectionListener() {
 }
 
 function addNewCollection(name) {
-  // Sanitizar nome: apenas letras minúsculas, números e traço
+  
   const cleanName = name.replace(/[^a-z0-9\-]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
   if (!cleanName) {
     alert("Nome de coleção inválido (use apenas letras minúsculas, números e hífen).");
@@ -1380,7 +975,7 @@ function addNewCollection(name) {
   renderVibeCloud();
   renderFormVibeCheckboxes();
   
-  // Se o modal de detalhes estiver aberto e em edição, atualizar checkboxes dele
+  
   if (activeDetailPinId && isEditingDetail) {
     const pin = state.pins.find(p => p.id === activeDetailPinId);
     if (pin) renderDetailContent(pin);
@@ -1389,17 +984,17 @@ function addNewCollection(name) {
 
 function deleteCollection(name) {
   if (confirm(`Tem certeza de que deseja excluir a coleção "${name}"? Os registros não serão excluídos, mas perderão a marcação desta coleção.`)) {
-    // Remover do array de coleções
+    
     state.collections = state.collections.filter(c => c !== name);
     
-    // Remover a tag de todos os pins que a contêm
+    
     state.pins.forEach(pin => {
       if (pin.vibes) {
         pin.vibes = pin.vibes.filter(v => v !== name);
       }
     });
     
-    // Se a coleção excluída estivesse ativa no filtro, resetar filtro
+    
     if (state.filters.vibe === name) {
       state.filters.vibe = "all";
     }
@@ -1409,7 +1004,7 @@ function deleteCollection(name) {
     renderGallery();
     renderFormVibeCheckboxes();
     
-    // Atualizar visualização do detalhe se estiver aberto
+    
     if (activeDetailPinId) {
       const pin = state.pins.find(p => p.id === activeDetailPinId);
       if (pin) renderDetailContent(pin);
@@ -1417,9 +1012,9 @@ function deleteCollection(name) {
   }
 }
 
-// Removido acervo lo-fi desnecessário por solicitação
 
-// ==================== 8. MASONRY GALLERY RENDERER ====================
+
+
 function renderGallery() {
   const gallery = document.getElementById("gallery");
   const emptyState = document.getElementById("emptyState");
@@ -1429,27 +1024,27 @@ function renderGallery() {
 
   gallery.innerHTML = "";
 
-  // Aplicar filtros cumulativos
+  
   const filteredPins = state.pins.filter(pin => {
-    // 1. Busca textual
+    
     if (state.filters.search) {
       const matchTitle = pin.title.toLowerCase().includes(state.filters.search);
       const matchDesc = pin.description.toLowerCase().includes(state.filters.search);
       if (!matchTitle && !matchDesc) return false;
     }
-    // 2. Universo
+    
     if (state.filters.universe !== "all" && pin.universe !== state.filters.universe) return false;
-    // 3. Status
+    
     if (state.filters.status !== "all" && pin.status !== state.filters.status) return false;
-    // 5. Vibe/Tag
+    
     if (state.filters.vibe !== "all" && (!pin.vibes || !pin.vibes.includes(state.filters.vibe))) return false;
-    // 6. Apenas favoritos
+    
     if (state.filters.favorites && !pin.favorite) return false;
 
     return true;
   });
 
-  // Atualizar indicador de filtros ativos no topo do grid
+  
   const hasActiveFilters = state.filters.search || state.filters.universe !== "all" || state.filters.status !== "all" || state.filters.vibe !== "all" || state.filters.favorites;
 
   if (hasActiveFilters) {
@@ -1475,7 +1070,7 @@ function renderGallery() {
     clearFiltersBtn.style.display = "none";
   }
 
-  // Verificar estado vazio
+  
   if (filteredPins.length === 0) {
     gallery.style.display = "none";
     emptyState.style.display = "flex";
@@ -1485,7 +1080,7 @@ function renderGallery() {
   gallery.style.display = "block";
   emptyState.style.display = "none";
 
-  // Desenhar os cards do grid
+  
   filteredPins.forEach(pin => {
     gallery.appendChild(createPinCard(pin));
   });
@@ -1501,10 +1096,10 @@ function createPinCard(pin) {
   card.className = `pin pin-${pin.type} pin-${subtype} ${pin.favorite ? 'is-favorite' : ''}`;
   card.setAttribute("data-id", pin.id);
 
-  // Parar cliques de modais ao interagir com o player ou links
+  
   card.onclick = () => openPinDetailModal(pin.id);
 
-  // 1. Cabecalho do Card (Tipo + Favoritos)
+  
   const header = document.createElement("div");
   header.className = "pin-header";
 
@@ -1523,7 +1118,7 @@ function createPinCard(pin) {
 
   header.append(typeLabel, favBtn);
 
-  // 2. Corpo do Card (Depende do Tipo e Subtipo)
+  
   const body = document.createElement("div");
   body.className = "pin-body";
 
@@ -1630,58 +1225,7 @@ function createPinCard(pin) {
       }
       break;
 
-    case "static":
-      if (subtype === "ascii") {
-        body.innerHTML = `
-          <div class="ascii-art-card">${pin.asciiContent || ""}</div>
-        `;
-      } else if (subtype === "synth") {
-        body.innerHTML = `
-          <div class="cassette-shell">
-            <div class="cassette-label">${pin.title}</div>
-            <div class="cassette-wheels">
-              <div class="wheel"></div>
-              <div class="wheel"></div>
-            </div>
-          </div>
-          <div class="audio-controls-row">
-            <button class="audio-play-btn" title="Reproduzir" data-action="play">▶</button>
-            <div class="audio-waveform-container">
-              <div class="wave-bar"></div>
-              <div class="wave-bar"></div>
-              <div class="wave-bar"></div>
-              <div class="wave-bar"></div>
-              <div class="wave-bar"></div>
-              <div class="wave-bar"></div>
-              <div class="wave-bar"></div>
-            </div>
-            <span class="audio-time">SYNTH: ${(pin.audioSynth || "rain").toUpperCase()}</span>
-          </div>
-        `;
 
-        const playStaticBtn = body.querySelector(".audio-play-btn");
-        playStaticBtn.onclick = (e) => {
-          e.stopPropagation();
-          toggleAudioPlayer(pin, body);
-        };
-
-        if (state.playingPinId === pin.id) {
-          body.classList.add("playing");
-          playStaticBtn.textContent = "■";
-        }
-      } else if (subtype === "crt") {
-        const canvasId = `canvas-crt-${pin.id}`;
-        body.innerHTML = `
-          <div class="crt-frame">
-            <div class="crt-scanlines"></div>
-            <div class="crt-flicker"></div>
-            <div class="crt-badge">CRT</div>
-            <canvas id="${canvasId}" class="crt-canvas" width="260" height="160"></canvas>
-          </div>
-        `;
-        setTimeout(() => startCanvasAnimation(canvasId, pin.videoSynth || "crt-oscilloscope"), 50);
-      }
-      break;
 
     case "link":
       if (subtype === "bookmark") {
@@ -1737,7 +1281,7 @@ function createPinCard(pin) {
       break;
   }
 
-  // 3. Rodape (Metadados do Registro)
+  
   const footer = document.createElement("div");
   footer.className = "pin-footer";
 
@@ -1776,13 +1320,12 @@ function createPinCard(pin) {
   return wrapper;
 }
 
-// Auxiliares de strings e ícones
+
 function getTypeIcon(type) {
   switch (type) {
     case "image": return "[img]";
     case "audio": return "[aud]";
     case "text": return "[txt]";
-    case "palette": return "[col]";
     case "link": return "[lnk]";
     case "video": return "[vid]";
     default: return "[pin]";
@@ -1805,21 +1348,21 @@ function limitString(str, num) {
   return str.slice(0, num) + "...";
 }
 
-// ==================== 9. TOCADOR DE ÁUDIO INTEGRADO ====================
+
 function toggleAudioPlayer(pin, containerElement) {
   const isPlaying = containerElement.classList.contains("playing");
 
-  // Parar tudo que estiver tocando primeiro
+  
   stopAllAudio();
 
   if (!isPlaying) {
-    // Definir no estado qual pin está tocando
+    
     state.playingPinId = pin.id;
     containerElement.classList.add("playing");
     const playBtn = containerElement.querySelector(".audio-play-btn");
     if (playBtn) playBtn.textContent = "■";
 
-    // Reproduzir sintetizador ou áudio externo
+    
     if (pin.audioUrl) {
       if (state.externalAudio) {
         state.externalAudio.pause();
@@ -1849,29 +1392,26 @@ function toggleAudioPlayer(pin, containerElement) {
           stopAllAudio();
         });
       }
-    } else {
-      state.currentSynth.play(pin.audioSynth || "rain");
     }
   }
 }
 
 function stopAllAudio() {
   state.playingPinId = null;
-  state.currentSynth.stop();
   if (state.externalAudio) {
     state.externalAudio.pause();
     state.externalAudio = null;
   }
 
-  // Resetar visual em todos os botões de áudio nos cards
-  document.querySelectorAll(".pin-audio .pin-body, .pin-static .pin-body").forEach(el => {
+  
+  document.querySelectorAll(".pin-audio .pin-body").forEach(el => {
     el.classList.remove("playing");
     const btn = el.querySelector(".audio-play-btn");
     if (btn) btn.textContent = "▶";
   });
 }
 
-// ==================== 10. LÓGICA DE FAVORITOS ====================
+
 function toggleFavorite(id) {
   const pin = state.pins.find(p => p.id === id);
   if (pin) {
@@ -1881,9 +1421,9 @@ function toggleFavorite(id) {
   }
 }
 
-// ==================== 11. CONTROLE DOS MODAIS ====================
 
-// --- MODAL DE DETALHES ---
+
+
 let activeDetailPinId = null;
 let isEditingDetail = false;
 
@@ -1921,7 +1461,7 @@ window.savePinEdits = function () {
   const pin = state.pins.find(p => p.id === activeDetailPinId);
   if (!pin) return;
 
-  // Coletar e validar título
+  
   const titleInput = document.getElementById("detailTitleInput");
   if (titleInput && !titleInput.value.trim()) {
     alert("O título do registro não pode ficar vazio.");
@@ -1931,13 +1471,13 @@ window.savePinEdits = function () {
     pin.title = titleInput.value.trim();
   }
 
-  // Coletar descrição
+  
   const descInput = document.getElementById("detailDescriptionInput");
   if (descInput) {
     pin.description = descInput.value.trim();
   }
 
-  // Coletar vibes selecionadas
+  
   const selectedVibes = [];
   document.querySelectorAll("input[name='editVibes']:checked").forEach(cb => {
     selectedVibes.push(cb.value);
@@ -1948,7 +1488,7 @@ window.savePinEdits = function () {
   pin.subtype = subtype;
   pin.universe = getUniverseForPin(pin.type);
 
-  // Coletar campos específicos de mídia baseados no Tipo e Subtipo
+  
   if (pin.type === "image") {
     if (subtype === "polaroid") {
       const fileInput = document.getElementById("editImageSingleFileInput");
@@ -2002,19 +1542,7 @@ window.savePinEdits = function () {
           });
       }
     }
-  } else if (pin.type === "static") {
-    if (subtype === "ascii") {
-      const asciiContent = document.getElementById("editAsciiContent");
-      if (asciiContent) pin.asciiContent = asciiContent.value;
-    } else if (subtype === "synth") {
-      const audioSynthInput = document.getElementById("editAudioSynth");
-      if (audioSynthInput) pin.audioSynth = audioSynthInput.value;
-      pin.audioUrl = "";
-    } else if (subtype === "crt") {
-      const videoSynthInput = document.getElementById("editVideoSynth");
-      if (videoSynthInput) pin.videoSynth = videoSynthInput.value;
-      pin.videoUrl = "";
-    }
+
   } else if (pin.type === "link") {
     const linkUrlInput = document.getElementById("editLinkUrl");
     const linkLabelInput = document.getElementById("editLinkLabel");
@@ -2035,22 +1563,22 @@ window.savePinEdits = function () {
   saveState();
   renderGallery();
 
-  // Resetar para o modo de exibição normal
+  
   isEditingDetail = false;
   renderDetailContent(pin);
 };
 
 function renderDetailContent(pin) {
-  // Preencher textos básicos
+  
   document.getElementById("detailId").textContent = `REG_ID: #${pin.id}`;
   document.getElementById("detailTypeBadge").textContent = pin.universe;
   document.getElementById("detailUniverse").textContent = pin.universe;
   document.getElementById("detailDate").textContent = new Date(pin.createdAt).toLocaleDateString('pt-BR');
 
-  // Selecionar status correto
+  
   document.getElementById("detailStatusSelect").value = pin.status;
 
-  // Alternar painéis de ações
+  
   const actionsView = document.getElementById("detailActionsView");
   const actionsEdit = document.getElementById("detailActionsEdit");
   if (isEditingDetail) {
@@ -2061,7 +1589,7 @@ function renderDetailContent(pin) {
     actionsEdit.style.display = "none";
   }
 
-  // Favorito Status
+  
   const favBtn = document.getElementById("detailFavoriteBtn");
   const favText = document.getElementById("detailFavoriteText");
   if (pin.favorite) {
@@ -2072,7 +1600,7 @@ function renderDetailContent(pin) {
     favText.textContent = "FAVORITAR";
   }
 
-  // 1. TÍTULO
+  
   const titleContainer = document.getElementById("detailTitle");
   if (isEditingDetail) {
     titleContainer.innerHTML = `<input type="text" id="detailTitleInput" class="zine-title-input">`;
@@ -2081,7 +1609,7 @@ function renderDetailContent(pin) {
     titleContainer.textContent = pin.title;
   }
 
-  // 2. DESCRIÇÃO
+  
   const descContainer = document.getElementById("detailDescription");
   if (isEditingDetail) {
     descContainer.innerHTML = `<textarea id="detailDescriptionInput" class="form-input typewriter-input detail-desc-input" rows="5"></textarea>`;
@@ -2090,7 +1618,7 @@ function renderDetailContent(pin) {
     descContainer.textContent = pin.description || "[Sem anotações no registro]";
   }
 
-  // 3. TAGS / VIBES
+  
   const tagsContainer = document.getElementById("detailTags");
   tagsContainer.innerHTML = "";
   if (isEditingDetail) {
@@ -2125,7 +1653,7 @@ function renderDetailContent(pin) {
     }
   }
 
-  // 4. MÍDIA DO LADO ESQUERDO
+  
   const mediaContainer = document.getElementById("detailMediaContent");
   mediaContainer.innerHTML = "";
 
@@ -2277,7 +1805,7 @@ function renderDetailContent(pin) {
         }
         break;
     }
-    // Configura Drag and Drop temporários para a tela de edição
+    
     setupEditDragDropZones(pin);
   } else {
     switch (pin.type) {
@@ -2384,64 +1912,6 @@ function renderDetailContent(pin) {
         }
         break;
 
-      case "static":
-        if (subtype === "ascii") {
-          mediaContainer.innerHTML = `
-            <div class="ascii-art-card" style="font-size: 0.75rem; width: 100%; max-height: 400px; height: 100%; border: 1px solid var(--border-color);">${pin.asciiContent || ""}</div>
-          `;
-        } else if (subtype === "synth") {
-          mediaContainer.innerHTML = `
-            <div style="text-align: center; color: var(--text-main); font-family: var(--font-mono); width: 100%; max-width: 320px;">
-              <div class="cassette-shell" style="border: 2px solid #555; background: #121212; padding: 20px 10px; margin-bottom: 20px;">
-                <div class="cassette-label" style="font-size: 0.8rem; padding: 6px;">${pin.title}</div>
-                <div class="cassette-wheels" style="margin-top: 15px;">
-                  <div class="wheel" id="detail-wheel-1"></div>
-                  <div class="wheel" id="detail-wheel-2"></div>
-                </div>
-              </div>
-              <button id="detailAudioPlayBtn" class="btn-create" style="width: 100%;">TOCAR DEMO</button>
-              <div style="font-size:0.75rem; color:var(--text-muted); margin-top: 10px;">
-                SYNTH: ${(pin.audioSynth || "rain").toUpperCase()}
-              </div>
-            </div>
-          `;
-
-          const playStaticAudioBtn = mediaContainer.querySelector("#detailAudioPlayBtn");
-          const staticWheel1 = mediaContainer.querySelector("#detail-wheel-1");
-          const staticWheel2 = mediaContainer.querySelector("#detail-wheel-2");
-
-          const updateStaticDetailCassetteUI = () => {
-            if (state.playingPinId === pin.id) {
-              playStaticAudioBtn.textContent = "PARAR DEMO";
-              staticWheel1.style.animation = "spin 3s linear infinite";
-              staticWheel2.style.animation = "spin 3s linear infinite";
-            } else {
-              playStaticAudioBtn.textContent = "TOCAR DEMO";
-              staticWheel1.style.animation = "none";
-              staticWheel2.style.animation = "none";
-            }
-          };
-
-          updateStaticDetailCassetteUI();
-
-          playStaticAudioBtn.onclick = () => {
-            const gridCard = document.querySelector(`.pin[data-id="${pin.id}"] .pin-body`);
-            toggleAudioPlayer(pin, gridCard || document.createElement("div"));
-            updateStaticDetailCassetteUI();
-          };
-        } else if (subtype === "crt") {
-          const canvasId = `detail-canvas-crt-${pin.id}`;
-          mediaContainer.innerHTML = `
-            <div class="crt-frame" style="width: 100%; max-width: 400px;">
-              <div class="crt-scanlines"></div>
-              <div class="crt-flicker"></div>
-              <div class="crt-badge">CRT</div>
-              <canvas id="${canvasId}" class="crt-canvas" width="400" height="240"></canvas>
-            </div>
-          `;
-          setTimeout(() => startCanvasAnimation(canvasId, pin.videoSynth || "crt-oscilloscope"), 50);
-        }
-        break;
 
       case "link":
         if (subtype === "bookmark") {
@@ -2502,12 +1972,12 @@ function renderDetailContent(pin) {
     }
   }
 
-  // Inicializar selects customizados dinamicamente se houver na tela
+  
   initCustomSelects();
   syncCustomSelects();
 }
 
-// Mudar status de um pin diretamente pelo modal de detalhes
+
 window.updatePinStatusFromDetail = function () {
   if (!activeDetailPinId) return;
   const pin = state.pins.find(p => p.id === activeDetailPinId);
@@ -2519,12 +1989,12 @@ window.updatePinStatusFromDetail = function () {
   }
 };
 
-// Favoritar no modal de detalhes
+
 window.toggleFavoriteDetail = function () {
   if (!activeDetailPinId) return;
   toggleFavorite(activeDetailPinId);
 
-  // Atualizar visual do botão no detalhe
+  
   const pin = state.pins.find(p => p.id === activeDetailPinId);
   const favBtn = document.getElementById("detailFavoriteBtn");
   const favText = document.getElementById("detailFavoriteText");
@@ -2538,13 +2008,13 @@ window.toggleFavoriteDetail = function () {
   }
 };
 
-// Excluir pin pelo modal de detalhes
+
 window.deletePinFromDetail = function () {
   if (!activeDetailPinId) return;
   if (confirm("Tem certeza que deseja excluir permanentemente este registro do arquivo criativo?")) {
     state.pins = state.pins.filter(p => p.id !== activeDetailPinId);
 
-    // Se estivesse tocando áudio desse pin, parar
+    
     if (state.playingPinId === activeDetailPinId) {
       stopAllAudio();
     }
@@ -2555,23 +2025,16 @@ window.deletePinFromDetail = function () {
   }
 };
 
-// Copiar Hex no modal detalhado
-window.copyHexColor = function (hex, btn) {
-  navigator.clipboard.writeText(hex);
-  const original = btn.textContent;
-  btn.textContent = "COPIADO!";
-  setTimeout(() => {
-    btn.textContent = original;
-  }, 1000);
-};
 
-// --- MODAL DE CRIAÇÃO DE PIN ---
+
+
+
 let activeCreateFormType = "image";
 
 window.openPinCreateModal = function () {
   document.getElementById("createPinForm").reset();
 
-  // Limpar previews de drag-drop e dataset.dbUrl
+  
   document.querySelectorAll(".drag-drop-preview").forEach(preview => {
     preview.style.display = "none";
     preview.innerHTML = "";
@@ -2580,7 +2043,7 @@ window.openPinCreateModal = function () {
     delete input.dataset.dbUrl;
   });
 
-  // Limpar hidden inputs
+  
   const urls = ["createImageUrl", "createAudioUrl", "createVideoUrl"];
   urls.forEach(id => {
     const input = document.getElementById(id);
@@ -2599,11 +2062,11 @@ window.closePinCreateModal = function () {
   document.getElementById("pinCreateModal").setAttribute("aria-hidden", "true");
 };
 
-// Toggles dinâmicos de tipo no formulário de criação
+
 window.setCreateFormType = function (type) {
   activeCreateFormType = type;
 
-  // Atualizar botões de aba
+  
   document.querySelectorAll(".type-tab").forEach(tab => {
     tab.classList.remove("active");
     if (tab.getAttribute("data-type") === type) {
@@ -2611,14 +2074,14 @@ window.setCreateFormType = function (type) {
     }
   });
 
-  // Ocultar todos os grupos e exibir o selecionado
+  
   document.querySelectorAll(".dynamic-input-group").forEach(group => {
     group.style.display = "none";
   });
   const activeGroup = document.getElementById(`input-group-${type}`);
   if (activeGroup) activeGroup.style.display = "block";
 
-  // Preencher o seletor de subtipos
+  
   const subtypeSelect = document.getElementById("createSubtype");
   if (subtypeSelect) {
     subtypeSelect.innerHTML = "";
@@ -2629,14 +2092,13 @@ window.setCreateFormType = function (type) {
       opt.textContent = SUBTYPE_LABELS[sub] || sub;
       subtypeSelect.appendChild(opt);
     });
-    // Disparar a mudança de subtipo para o primeiro
+    
     handleCreateSubtypeChange(subtypes[0]);
   }
   syncCustomSelects();
 };
 
 window.handleCreateSubtypeChange = function (subtype) {
-  // Ocultar todos os sub-grupos do tipo ativo
   const activeGroup = document.getElementById(`input-group-${activeCreateFormType}`);
   if (!activeGroup) return;
 
@@ -2644,7 +2106,6 @@ window.handleCreateSubtypeChange = function (subtype) {
     subGroup.style.display = "none";
   });
 
-  // Mostrar o sub-grupo correspondente ao subtipo selecionado
   let targetId = "";
   if (activeCreateFormType === "image") {
     if (subtype === "polaroid") targetId = "group-image-polaroid";
@@ -2655,10 +2116,6 @@ window.handleCreateSubtypeChange = function (subtype) {
   } else if (activeCreateFormType === "text") {
     if (subtype === "diary") targetId = "group-text-diary";
     else if (subtype === "list") targetId = "group-text-list";
-  } else if (activeCreateFormType === "static") {
-    if (subtype === "ascii") targetId = "group-static-ascii";
-    else if (subtype === "synth") targetId = "group-static-synth";
-    else if (subtype === "crt") targetId = "group-static-crt";
   } else if (activeCreateFormType === "video") {
     if (subtype === "gif" || subtype === "upload") targetId = "group-video-upload";
   }
@@ -2670,7 +2127,7 @@ window.handleCreateSubtypeChange = function (subtype) {
   syncCustomSelects();
 };
 
-// Enviar formulário para criar novo Pin
+
 window.handleCreatePinSubmit = function (e) {
   e.preventDefault();
 
@@ -2681,7 +2138,7 @@ window.handleCreatePinSubmit = function (e) {
   const status = document.getElementById("createStatus").value;
   const favorite = document.getElementById("createFavorite").checked;
 
-  // Pegar vibes selecionadas
+  
   const vibes = [];
   document.querySelectorAll("input[name='createVibes']:checked").forEach(cb => {
     vibes.push(cb.value);
@@ -2703,7 +2160,7 @@ window.handleCreatePinSubmit = function (e) {
     subtype
   };
 
-  // Preencher campos dependendo do tipo e subtipo
+  
   switch (activeCreateFormType) {
     case "image":
       if (subtype === "polaroid") {
@@ -2720,7 +2177,7 @@ window.handleCreatePinSubmit = function (e) {
           if (fileInput && fileInput.dataset.dbUrl) {
             newPin.collageUrls.push(fileInput.dataset.dbUrl);
           } else {
-            // Placeholder fallback
+            
             newPin.collageUrls.push(COLLAGE_PLACEHOLDERS[i - 1]);
           }
         }
@@ -2751,18 +2208,6 @@ window.handleCreatePinSubmit = function (e) {
       }
       break;
 
-    case "static":
-      if (subtype === "ascii") {
-        newPin.asciiContent = document.getElementById("createAsciiContent").value;
-      } else if (subtype === "synth") {
-        newPin.audioSynth = document.getElementById("createAudioSynth").value;
-        newPin.audioUrl = "";
-      } else if (subtype === "crt") {
-        newPin.videoSynth = document.getElementById("createVideoSynth").value;
-        newPin.videoUrl = "";
-      }
-      break;
-
     case "link":
       newPin.linkUrl = document.getElementById("createLinkUrl").value.trim() || "https://google.com";
       newPin.linkLabel = document.getElementById("createLinkLabel").value.trim() || title;
@@ -2780,7 +2225,7 @@ window.handleCreatePinSubmit = function (e) {
       break;
   }
 
-  state.pins.unshift(newPin); // Adicionar no topo
+  state.pins.unshift(newPin); 
   saveState();
 
   closePinCreateModal();
@@ -2789,19 +2234,19 @@ window.handleCreatePinSubmit = function (e) {
 
 
 
-// ==================== 11.5. SELECTS CUSTOMIZADOS (CONTRA AZUL DO BROWSER) ====================
+
 function convertToCustomSelect(selectElement) {
   if (selectElement.dataset.customized === "true") return;
   selectElement.dataset.customized = "true";
 
-  // Ocultar select nativo
+  
   selectElement.style.display = "none";
 
   const wrapper = document.createElement("div");
   wrapper.className = "custom-select-wrapper";
   if (selectElement.id) wrapper.id = "wrapper-" + selectElement.id;
   
-  // Se for select de metadados menor, adicionar classe customizada
+  
   if (selectElement.classList.contains("meta-select-input")) {
     wrapper.classList.add("meta-select-input-custom");
   }
@@ -2809,14 +2254,14 @@ function convertToCustomSelect(selectElement) {
   const trigger = document.createElement("div");
   trigger.className = "custom-select-trigger";
 
-  // Texto inicial selecionado
+  
   const selectedOption = selectElement.options[selectElement.selectedIndex] || selectElement.options[0];
   trigger.textContent = selectedOption ? selectedOption.textContent : "";
 
   const optionsContainer = document.createElement("ul");
   optionsContainer.className = "custom-select-options";
 
-  // Popular a lista de opções
+  
   const updateOptions = () => {
     optionsContainer.innerHTML = "";
     Array.from(selectElement.options).forEach((opt, idx) => {
@@ -2832,14 +2277,14 @@ function convertToCustomSelect(selectElement) {
         selectElement.selectedIndex = idx;
         trigger.textContent = opt.textContent;
 
-        // Disparar evento de mudança no select nativo oculto
+        
         const event = new Event('change', { bubbles: true });
         selectElement.dispatchEvent(event);
         if (selectElement.onchange) {
           selectElement.onchange();
         }
 
-        // Fechar dropdown
+        
         wrapper.classList.remove("open");
       };
 
@@ -2849,7 +2294,7 @@ function convertToCustomSelect(selectElement) {
 
   updateOptions();
 
-  // Observador de mutações para rebuildar opções quando o select nativo for modificado via JS
+  
   const observer = new MutationObserver(() => {
     updateOptions();
     const currentSelected = selectElement.options[selectElement.selectedIndex] || selectElement.options[0];
@@ -2859,7 +2304,7 @@ function convertToCustomSelect(selectElement) {
 
   trigger.onclick = (e) => {
     e.stopPropagation();
-    // Fechar outros selects abertos
+    
     document.querySelectorAll(".custom-select-wrapper").forEach(w => {
       if (w !== wrapper) w.classList.remove("open");
     });
@@ -2869,7 +2314,7 @@ function convertToCustomSelect(selectElement) {
   wrapper.appendChild(trigger);
   wrapper.appendChild(optionsContainer);
 
-  // Inserir wrapper logo após o select nativo
+  
   selectElement.parentNode.insertBefore(wrapper, selectElement.nextSibling);
 }
 
@@ -2889,7 +2334,7 @@ window.syncCustomSelects = function () {
         if (trigger && selectedOption) {
           trigger.textContent = selectedOption.textContent;
         }
-        // Atualizar marcação de selecionado na lista customizada
+        
         wrapper.querySelectorAll(".custom-select-options li").forEach(li => {
           li.classList.remove("selected");
           if (selectedOption && li.dataset.value === selectedOption.value) {
@@ -2901,14 +2346,14 @@ window.syncCustomSelects = function () {
   });
 };
 
-// Fechar selects ao clicar fora
+
 document.addEventListener("click", () => {
   document.querySelectorAll(".custom-select-wrapper").forEach(w => {
     w.classList.remove("open");
   });
 });
 
-// ==================== 12. RUN APP ====================
+
 document.addEventListener("DOMContentLoaded", () => {
   initApp();
 });

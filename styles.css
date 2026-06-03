@@ -1,20 +1,19 @@
-/* ==========================================================================
-   ARQUIVO CRIATIVO - DESIGN SYSTEM GRUNGE & EXPERIMENTAL (styles.css)
-   ========================================================================== */
 
+
+/* reset geral */
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
-/* Customizar cor de seleção de texto (remover azul padrão do browser) */
+
 ::selection {
   background-color: var(--accent-color);
   color: var(--accent-contrast);
 }
 
-/* Foco acessível com a estética grunge do site (tracejado na cor de destaque) */
+
 *:focus-visible {
   outline: 2px dashed var(--accent-color) !important;
   outline-offset: 2px;
@@ -23,16 +22,17 @@
   outline: none !important;
 }
 
-/* Forçar controles do navegador a usarem a paleta de cores ativa */
+
 input, select, textarea, button {
   accent-color: var(--accent-color);
 }
 
-/* ==================== 1. DECLARAÇÃO DE TEMAS (CSS VARIABLES) ==================== */
-:root {
-  color-scheme: dark; /* Avisa ao browser que é um site escuro, adaptando scrollbars e overlays nativas */
 
-  /* Fontes */
+/* variaveis e configuracoes globais */
+:root {
+  color-scheme: dark; 
+
+  
   --font-serif: 'Cormorant Garamond', serif;
   --font-mono: 'Special Elite', monospace;
   --font-sans: 'Space Grotesk', sans-serif;
@@ -40,10 +40,11 @@ input, select, textarea, button {
   --transition-smooth: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
   --transition-fast: all 0.15s ease;
 
-  /* Padrões serão definidos pelos temas */
+  
 }
 
-/* Tema Noir: Preto Fosco, Cinza Carvão, Off-white */
+
+/* tema noir */
 body.theme-noir {
   --bg-color: #0c0d0d;
   --panel-bg: #151717;
@@ -59,7 +60,8 @@ body.theme-noir {
   --heart-active: #e63946;
 }
 
-/* Tema Vinho: Vinho Escuro, Ameixa, Rosa Antigo */
+
+/* tema vinho */
 body.theme-vinho {
   --bg-color: #170a0e;
   --panel-bg: #241117;
@@ -75,7 +77,8 @@ body.theme-vinho {
   --heart-active: #ff4d6d;
 }
 
-/* Tema Oliva: Verde Oliva Escuro, Musgo, Creme */
+
+/* tema oliva */
 body.theme-oliva {
   --bg-color: #11140e;
   --panel-bg: #1d2118;
@@ -91,7 +94,8 @@ body.theme-oliva {
   --heart-active: #c32f27;
 }
 
-/* Tema Petróleo: Azul Profundo, Ardósia, Branco Gelo */
+
+/* tema petroleo */
 body.theme-petroleo {
   --bg-color: #081115;
   --panel-bg: #101c23;
@@ -107,7 +111,8 @@ body.theme-petroleo {
   --heart-active: #ff5252;
 }
 
-/* Estilos de Scrollbar Personalizados */
+
+/* customizacao da barra de rolagem */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -127,7 +132,8 @@ body.theme-petroleo {
   background: var(--accent-color);
 }
 
-/* ==================== 2. ESTRUTURA GLOBAL & TEXTURAS ==================== */
+
+/* corpo da pagina */
 body {
   font-family: var(--font-sans);
   background-color: var(--bg-color);
@@ -138,7 +144,8 @@ body {
   overflow-x: hidden;
 }
 
-/* Efeito de ruído analógico */
+
+/* overlay de ruido */
 .grain-overlay {
   position: fixed;
   top: 0;
@@ -164,7 +171,8 @@ body {
   pointer-events: none;
 }
 
-/* Vinheta */
+
+/* overlay de vinheta */
 .vignette-overlay {
   position: fixed;
   top: 0;
@@ -176,24 +184,77 @@ body {
   z-index: 9998;
 }
 
-/* ==================== 3. HEADER DA INTERFACE ==================== */
+
+/* cabecalho sticky */
 header {
   position: sticky;
   top: 0;
   background-color: var(--bg-color);
-  padding: 16px 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  padding: 12px 16px;
   border-bottom: 2px dashed var(--border-color);
   z-index: 1000;
-  gap: 20px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: center;
+}
+
+.menu-toggle-btn {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 44px;
+  height: 44px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 13px 10px;
+  z-index: 10;
+}
+
+.hamburger-line {
+  width: 100%;
+  height: 2px;
+  background-color: var(--text-main);
+  transition: all 0.3s ease;
+}
+
+.menu-toggle-btn.active .hamburger-line:nth-child(1) {
+  transform: translateY(8px) rotate(45deg);
+}
+
+.menu-toggle-btn.active .hamburger-line:nth-child(2) {
+  opacity: 0;
+}
+
+.menu-toggle-btn.active .hamburger-line:nth-child(3) {
+  transform: translateY(-8px) rotate(-45deg);
+}
+
+/* overlay */
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(2px);
+  z-index: 1999;
+}
+
+.sidebar-overlay.active {
+  display: block;
 }
 
 .header-left {
+  grid-column: 1;
+  grid-row: 1;
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 12px;
+  margin-left: 44px;
 }
 
 .brand-container {
@@ -203,39 +264,52 @@ header {
 
 .brand-title {
   font-family: var(--font-mono);
-  font-size: 1.15rem;
+  font-size: 1rem;
   letter-spacing: -0.5px;
   text-transform: uppercase;
   color: var(--text-main);
 }
 
 .brand-sub {
-  font-size: 0.7rem;
+  font-size: 0.6rem;
   color: var(--text-muted);
   font-weight: 400;
   text-transform: uppercase;
-  letter-spacing: 1px;
-  margin-top: 2px;
+  letter-spacing: 0.5px;
+  margin-top: 1px;
 }
 
-/* Theme Picker */
+/* seletor de temas */
 .theme-picker {
+  position: absolute;
+  top: 12px;
+  right: 16px;
   display: flex;
   gap: 8px;
   background: rgba(0, 0, 0, 0.2);
   padding: 4px;
   border-radius: 20px;
   border: 1px solid var(--border-color);
+  width: fit-content;
 }
 
 .theme-dot {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.15);
   cursor: pointer;
   transition: transform 0.2s ease, border-color 0.2s ease;
   position: relative;
+}
+
+.theme-dot::after {
+  content: "";
+  position: absolute;
+  top: -13px;
+  left: -13px;
+  right: -13px;
+  bottom: -13px;
 }
 
 .theme-dot:hover {
@@ -263,10 +337,11 @@ header {
   background-color: #437d9f;
 }
 
-/* Busca Retrô */
+
+/* barra de busca */
 .search-container {
-  flex: 1;
-  max-width: 450px;
+  grid-column: 1;
+  grid-row: 2;
   display: flex;
   align-items: center;
   background: rgba(0, 0, 0, 0.15);
@@ -275,6 +350,7 @@ header {
   height: 38px;
   position: relative;
   transition: border-color 0.3s;
+  width: 100%;
 }
 
 .search-container:focus-within {
@@ -313,27 +389,38 @@ header {
 }
 
 .header-right {
+  grid-column: 2;
+  grid-row: 2;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 8px;
+  justify-self: end;
 }
 
-/* Botões do Header */
+
+/* botao de alternar favoritos */
 .fav-toggle-btn {
   background: transparent;
   border: 1px solid var(--border-color);
   color: var(--text-main);
-  padding: 8px 14px;
-  font-family: var(--font-sans);
-  font-weight: 500;
-  font-size: 0.75rem;
-  letter-spacing: 0.5px;
+  padding: 8px;
   cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
   transition: var(--transition-fast);
   box-shadow: 2px 2px 0 var(--shadow-color);
+  width: 38px;
+  height: 38px;
+  font-family: var(--font-mono);
+  font-weight: bold;
+  font-size: 0.75rem;
+  letter-spacing: 0.5px;
+}
+
+.fav-toggle-btn .heart-icon {
+  margin-right: 0;
+  transition: margin 0.2s ease;
 }
 
 .fav-toggle-btn:hover,
@@ -354,11 +441,20 @@ header {
   box-shadow: 1px 1px 0 var(--shadow-color);
 }
 
+.fav-label {
+  display: none;
+}
+
+.btn-create-label {
+  display: none;
+}
+
+/* botao registrar nova ideia */
 .btn-create {
   background-color: var(--accent-color);
   color: var(--accent-contrast);
   border: 1px solid var(--accent-color);
-  padding: 8px 16px;
+  padding: 8px;
   font-family: var(--font-mono);
   font-weight: bold;
   font-size: 0.75rem;
@@ -366,6 +462,11 @@ header {
   cursor: pointer;
   transition: var(--transition-fast);
   box-shadow: 3px 3px 0 var(--shadow-color);
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .btn-create:hover {
@@ -380,37 +481,41 @@ header {
   box-shadow: 1px 1px 0 var(--shadow-color);
 }
 
-/* ==================== 4. LAYOUT PRINCIPAL ==================== */
+
+/* layout principal em flex */
 .app-layout {
   display: flex;
-  min-height: calc(100vh - 72px);
+  flex-direction: column;
+  min-height: calc(100vh - 100px);
   width: 100%;
 }
 
-/* Barra Lateral (Sidebar) */
+
+/* barra lateral de filtros */
 .sidebar {
-  width: 250px;
+  position: fixed;
+  top: 0;
+  left: -280px;
+  width: 280px;
+  height: 100vh;
+  background-color: var(--bg-color);
   border-right: 1px solid var(--border-color);
   padding: 24px 16px;
   display: flex;
   flex-direction: column;
   gap: 28px;
-  background-color: rgba(0, 0, 0, 0.05);
+  z-index: 2000;
+  transition: left 0.3s ease;
+  overflow-y: auto;
   flex-shrink: 0;
 }
 
-@media (max-width: 850px) {
-  .app-layout {
-    flex-direction: column;
-  }
+.sidebar.active {
+  left: 0;
+}
 
-  .sidebar {
-    width: 100%;
-    border-right: none;
-    border-bottom: 1px solid var(--border-color);
-    padding: 16px;
-    gap: 16px;
-  }
+.mobile-theme-section {
+  display: block;
 }
 
 .sidebar-section h3 {
@@ -459,14 +564,6 @@ header {
   gap: 4px;
 }
 
-@media (max-width: 850px) {
-  .sidebar-list {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-}
-
 .sidebar-list li {
   font-family: var(--font-mono);
   font-size: 0.8rem;
@@ -491,12 +588,6 @@ header {
   transform: translateX(2px);
 }
 
-@media (max-width: 850px) {
-  .sidebar-list li:hover {
-    transform: none;
-  }
-}
-
 .sidebar-list li.active {
   color: var(--text-main);
   border: 1px dashed var(--border-color);
@@ -504,7 +595,7 @@ header {
   box-shadow: 2px 2px 0 var(--shadow-color);
 }
 
-/* Vibe Cloud */
+
 .vibe-cloud {
   display: flex;
   flex-wrap: wrap;
@@ -565,17 +656,146 @@ header {
   text-decoration: underline;
 }
 
-/* Área de Conteúdo */
+
+/* area de conteudo */
 .content-area {
   flex: 1;
-  padding: 24px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 16px;
   position: relative;
 }
 
-/* Indicador de Filtros Ativos */
+/* breakpoints responsivos - tablet e desktop */
+@media (min-width: 768px) {
+  header {
+    display: grid;
+    grid-template-columns: auto auto 1fr auto;
+    grid-template-areas: "brand themes search actions";
+    align-items: center;
+    padding: 16px 24px;
+    gap: 20px;
+  }
+
+  .menu-toggle-btn {
+    display: none;
+  }
+
+  .header-left {
+    grid-column: auto;
+    grid-row: auto;
+    margin-left: 0;
+  }
+
+  .theme-picker {
+    position: static;
+    grid-area: themes;
+    margin-left: -8px;
+  }
+
+  .brand-title {
+    font-size: 1.15rem;
+  }
+
+  .brand-sub {
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    margin-top: 2px;
+  }
+
+  .search-container {
+    grid-column: auto;
+    grid-row: auto;
+    justify-self: stretch;
+    max-width: none;
+    width: 100%;
+  }
+
+  .header-right {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  /* layout com sidebar estatica */
+  .app-layout {
+    flex-direction: row;
+    min-height: calc(100vh - 72px);
+  }
+
+  .sidebar {
+    position: static;
+    width: 250px;
+    height: auto;
+    background-color: rgba(0, 0, 0, 0.05);
+    border-right: 1px solid var(--border-color);
+    padding: 24px 16px;
+    z-index: 1;
+    transition: none;
+    overflow-y: visible;
+  }
+
+  .mobile-theme-section {
+    display: none;
+  }
+
+  .content-area {
+    padding: 24px;
+  }
+
+  /* layout responsivo para modais e forms */
+  .modal-container {
+    width: 90%;
+    max-height: 90vh;
+  }
+
+  .form-container {
+    padding: 30px;
+  }
+
+  .zine-grid {
+    grid-template-columns: 1.1fr 1fr;
+    min-height: 500px;
+  }
+
+  .zine-media-side {
+    border-right: 1px solid var(--border-color);
+    border-bottom: none;
+    padding: 20px;
+    min-height: 350px;
+  }
+
+  .zine-info-side {
+    padding: 30px;
+    gap: 20px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .btn-create-label {
+    display: inline;
+  }
+
+  .btn-create {
+    width: auto;
+    padding: 8px 12px;
+  }
+
+  .fav-toggle-btn {
+    padding: 8px 14px;
+    width: auto;
+  }
+
+  .fav-toggle-btn .heart-icon {
+    margin-right: 6px;
+  }
+
+  .fav-label {
+    display: inline;
+  }
+}
+
+
 .filter-indicator {
   display: flex;
   align-items: center;
@@ -629,22 +849,24 @@ header {
   font-family: var(--font-mono);
 }
 
-/* Grid Masonry */
+
+/* grid masonry */
 .gallery {
-  column-width: 260px;
+  column-width: 100%;
   column-gap: 20px;
   width: 100%;
 }
 
-@media (max-width: 600px) {
+@media (min-width: 600px) {
   .gallery {
-    column-width: 100%;
+    column-width: 260px;
   }
 }
 
 
 
-/* Estado Vazio */
+
+/* estado vazio */
 .empty-state {
   display: flex;
   flex-direction: column;
@@ -676,14 +898,16 @@ header {
   max-width: 400px;
 }
 
-/* ==================== 5. ESTILOS DE PINS MULTIMÍDIA ==================== */
+
+/* wrapper do pin */
 .pin-wrapper {
   break-inside: avoid;
   margin-bottom: 24px;
   padding-top: 8px;
-  /* Fornece espaço para a fita adesiva que se projeta para cima */
+  
 }
 
+/* container do pin */
 .pin {
   background-color: var(--panel-bg);
   border: 1px solid var(--border-color);
@@ -701,12 +925,14 @@ header {
   border-color: var(--text-muted);
 }
 
-/* Favoritado */
+
+/* favorito */
 .pin.is-favorite {
   border-color: rgba(230, 57, 70, 0.4);
 }
 
-/* Efeito Tape/Fita Adesiva em Pins (propositalmente imperfeito) */
+
+/* fita adesiva */
 .pin::before {
   content: "";
   position: absolute;
@@ -722,7 +948,8 @@ header {
   box-shadow: inset 0 0 2px rgba(255, 255, 255, 0.05);
 }
 
-/* Pin Header (Tipo & Categoria) */
+
+/* cabecalho do pin */
 .pin-header {
   padding: 10px 12px;
   display: flex;
@@ -756,14 +983,16 @@ header {
   color: var(--heart-active);
 }
 
-/* Corpo Principal do Pin */
+
+/* corpo do pin */
 .pin-body {
   width: 100%;
   position: relative;
   overflow: hidden;
 }
 
-/* Detalhes do rodapé do Pin */
+
+/* rodape do pin */
 .pin-footer {
   padding: 12px;
   border-top: 1px solid var(--border-color);
@@ -826,7 +1055,8 @@ header {
   color: var(--text-muted);
 }
 
-/* --- TIPO 1: IMAGEM --- */
+
+/* tipo imagem */
 .pin-image .pin-body {
   background-color: #000;
 }
@@ -843,9 +1073,9 @@ header {
   filter: grayscale(0%) contrast(1) brightness(1);
 }
 
-/* --- TIPO 2: ÁUDIO (CASSETE MOCKUP) --- */
-.pin-audio .pin-body,
-.pin-synth .pin-body {
+
+/* tipo audio */
+.pin-audio .pin-body {
   padding: 16px;
   background: linear-gradient(135deg, #1c1c1c, #0c0c0c);
   border-bottom: 1px solid var(--border-color);
@@ -905,7 +1135,7 @@ header {
   border-radius: 50%;
 }
 
-/* Animação de rotação da fita */
+
 .playing .wheel {
   animation: spin 3s linear infinite;
 }
@@ -963,7 +1193,7 @@ header {
   animation: bounce 0.8s ease infinite alternate;
 }
 
-/* Alturas variadas para simular onda */
+
 .wave-bar:nth-child(2) {
   animation-delay: 0.1s;
 }
@@ -1001,7 +1231,8 @@ header {
   color: var(--text-muted);
 }
 
-/* --- TIPO 3: TEXTO (TORN PAPER) --- */
+
+/* tipo texto */
 .pin-text .pin-body {
   padding: 20px;
   background-color: var(--paper-bg);
@@ -1034,62 +1265,12 @@ header {
   word-wrap: break-word;
 }
 
-/* --- TIPO 4: PALETA --- */
-.pin-palette .pin-body {
-  padding: 12px;
-  background-color: #000;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  border-bottom: 1px solid var(--border-color);
-}
 
-.palette-swatch-row {
-  display: flex;
-  height: 55px;
-  border: 1px solid var(--border-color);
-}
+/* tipo paleta */
 
-.color-swatch {
-  flex: 1;
-  height: 100%;
-  position: relative;
-  transition: flex-grow 0.2s;
-  cursor: pointer;
-}
 
-.color-swatch:hover {
-  flex-grow: 1.5;
-}
 
-.color-swatch-hex {
-  position: absolute;
-  bottom: 2px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 0.55rem;
-  font-family: var(--font-mono);
-  background: rgba(0, 0, 0, 0.7);
-  color: #fff;
-  padding: 1px 3px;
-  border-radius: 2px;
-  opacity: 0;
-  transition: opacity 0.2s;
-  pointer-events: none;
-}
-
-.color-swatch:hover .color-swatch-hex {
-  opacity: 1;
-}
-
-.palette-copy-notice {
-  font-family: var(--font-mono);
-  font-size: 0.6rem;
-  text-align: center;
-  color: var(--text-muted);
-}
-
-/* --- TIPO 5: LINK --- */
+/* tipo link */
 .pin-link .pin-body {
   padding: 16px;
   background-color: var(--panel-bg);
@@ -1130,9 +1311,9 @@ header {
   margin-top: 4px;
 }
 
-/* --- TIPO 6: VÍDEO (CRT RETRO) --- */
-.pin-video .pin-body,
-.pin-crt .pin-body {
+
+/* tipo video */
+.pin-video .pin-body {
   background-color: #05080a;
   position: relative;
   min-height: 160px;
@@ -1158,12 +1339,8 @@ header {
   filter: contrast(1.2) brightness(1.1);
 }
 
-/* Canvas para gerador de osciloscópio */
-.crt-canvas {
-  width: 100%;
-  height: 160px;
-  background-color: #0a0d0d;
-}
+
+
 
 .crt-scanlines {
   position: absolute;
@@ -1216,7 +1393,8 @@ header {
   letter-spacing: 1px;
 }
 
-/* ==================== 6. ESTILOS DE MODAIS ==================== */
+
+/* modal base */
 .modal {
   position: fixed;
   inset: 0;
@@ -1247,8 +1425,8 @@ header {
   box-shadow: 10px 10px 0 var(--shadow-color);
   position: relative;
   z-index: 5002;
-  width: 90%;
-  max-height: 90vh;
+  width: 95%;
+  max-height: 95vh;
   overflow-y: auto;
   transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   transform: scale(0.95);
@@ -1275,14 +1453,15 @@ header {
   color: var(--text-main);
 }
 
-/* Tamanhos de Modais */
+
+/* container de detalhe */
 .detail-container {
   max-width: 1000px;
 }
 
 .form-container {
   max-width: 650px;
-  padding: 30px;
+  padding: 16px;
 }
 
 .small-container {
@@ -1290,7 +1469,8 @@ header {
   padding: 24px;
 }
 
-/* Estilos de Papel para os Modais */
+
+/* papel estilo zine */
 .zine-paper {
   background-color: var(--panel-bg);
   color: var(--text-main);
@@ -1303,17 +1483,12 @@ header {
   background-size: 100% 22px;
 }
 
-/* --- MODAL DETALHE (ZINE GRID) --- */
+
+/* grid do zine */
 .zine-grid {
   display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  min-height: 500px;
-}
-
-@media (max-width: 768px) {
-  .zine-grid {
-    grid-template-columns: 1fr;
-  }
+  grid-template-columns: 1fr;
+  min-height: auto;
 }
 
 .zine-media-side {
@@ -1321,16 +1496,9 @@ header {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-right: 1px solid var(--border-color);
-  padding: 20px;
-  min-height: 350px;
-}
-
-@media (max-width: 768px) {
-  .zine-media-side {
-    border-right: none;
-    border-bottom: 1px solid var(--border-color);
-  }
+  border-bottom: 1px solid var(--border-color);
+  padding: 16px;
+  min-height: 300px;
 }
 
 .detail-media-wrapper {
@@ -1352,7 +1520,7 @@ header {
   max-height: 70vh;
 }
 
-/* Conteúdo de Texto Detalhado */
+
 .detail-text-scrap {
   padding: 30px;
   background-color: var(--paper-bg);
@@ -1363,48 +1531,15 @@ header {
   width: 100%;
 }
 
-/* Conteúdo de Paleta Detalhado */
-.detail-palette-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: 100%;
-  max-width: 320px;
-}
 
-.detail-palette-item {
-  display: flex;
-  align-items: center;
-  border: 1px solid var(--border-color);
-  background: var(--panel-bg);
-}
 
-.detail-palette-color {
-  width: 60px;
-  height: 60px;
-  border-right: 1px solid var(--border-color);
-}
 
-.detail-palette-info {
-  flex: 1;
-  padding: 0 16px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
 
-.detail-palette-hex {
-  font-family: var(--font-mono);
-  font-weight: bold;
-  color: var(--text-main);
-}
-
-/* Lado Direito: Informações */
 .zine-info-side {
-  padding: 30px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
   overflow-y: auto;
 }
 
@@ -1561,7 +1696,7 @@ header {
   background-color: rgba(230, 57, 70, 0.05);
 }
 
-/* --- FORMULÁRIO DE CRIAÇÃO (TYPEWRITER MODAL) --- */
+
 .form-title {
   font-family: var(--font-mono);
   font-size: 1.4rem;
@@ -1587,7 +1722,8 @@ header {
 
 .form-row {
   display: flex;
-  gap: 16px;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .flex-1 {
@@ -1598,10 +1734,10 @@ header {
   flex: 2;
 }
 
-@media (max-width: 600px) {
+@media (min-width: 600px) {
   .form-row {
-    flex-direction: column;
-    gap: 0;
+    flex-direction: row;
+    gap: 16px;
   }
 }
 
@@ -1640,7 +1776,7 @@ select option,
   border-color: var(--accent-color);
 }
 
-/* --- CUSTOM SELECT COMPONENT (CONTRA AZUL DO BROWSER) --- */
+
 .custom-select-wrapper {
   position: relative;
   width: 100%;
@@ -1662,7 +1798,7 @@ select option,
   transition: border-color 0.2s;
 }
 
-/* Setinha customizada do select */
+
 .custom-select-trigger::after {
   content: "";
   width: 0;
@@ -1714,7 +1850,7 @@ select option,
   text-align: left;
 }
 
-/* Customizar o Hover para usar a estética grunge/tracejada com a cor de destaque do tema ativo */
+
 .custom-select-options li:hover {
   background-color: rgba(255, 255, 255, 0.08) !important;
   color: var(--accent-color) !important;
@@ -1728,7 +1864,7 @@ select option,
   padding-left: 9px;
 }
 
-/* Adaptar para os selects menores do modal de detalhes (.meta-select-input) */
+
 .custom-select-wrapper.meta-select-input-custom {
   display: inline-block;
   width: auto;
@@ -1767,25 +1903,19 @@ select option,
   text-transform: uppercase;
 }
 
-/* Abas de Tipo */
+
 .type-selector-tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
   gap: 6px;
   margin-bottom: 10px;
-}
-
-@media (max-width: 500px) {
-  .type-selector-tabs {
-    grid-template-columns: repeat(2, 1fr);
-  }
 }
 
 .type-tab {
   background-color: var(--panel-bg);
   border: 1px solid var(--border-color);
   color: var(--text-muted);
-  padding: 8px 4px;
+  padding: 12px 6px;
   font-family: var(--font-sans);
   font-size: 0.75rem;
   cursor: pointer;
@@ -1806,7 +1936,7 @@ select option,
   box-shadow: 2px 2px 0 var(--shadow-color);
 }
 
-/* Área de inputs dinâmicos */
+
 .dynamic-inputs-area {
   background-color: rgba(0, 0, 0, 0.1);
   border: 1px dashed var(--border-color);
@@ -1814,7 +1944,7 @@ select option,
   margin: 10px 0;
 }
 
-/* Color Picker Paleta */
+
 .color-picker-row {
   display: flex;
   gap: 12px;
@@ -1828,7 +1958,7 @@ select option,
   cursor: pointer;
 }
 
-/* Checkbox Favorito */
+
 .checkbox-container {
   display: flex;
   align-items: center;
@@ -1841,20 +1971,14 @@ select option,
   height: 38px;
 }
 
-/* Grid de Checkbox para Tags */
+
 .tags-checkbox-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
   gap: 8px;
   background-color: rgba(0, 0, 0, 0.1);
   padding: 12px;
   border: 1px solid var(--border-color);
-}
-
-@media (max-width: 600px) {
-  .tags-checkbox-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
 }
 
 .tag-checkbox-label {
@@ -1881,7 +2005,7 @@ select option,
   font-weight: bold;
 }
 
-/* Ações do Formulário */
+
 .form-actions {
   display: flex;
   justify-content: flex-end;
@@ -1930,7 +2054,7 @@ select option,
   box-shadow: 1px 1px 0 var(--shadow-color);
 }
 
-/* --- ESTILOS PARA EDICAO EM CARD / ZINE VIEWER --- */
+
 .zine-title-input {
   font-family: var(--font-serif);
   font-size: 1.8rem;
@@ -1973,7 +2097,7 @@ select option,
   margin-bottom: 2px;
 }
 
-/* --- ESTILOS PARA COLEÇÕES PERSONALIZADAS --- */
+
 .terminal-input-container {
   display: flex;
   align-items: center;
@@ -2029,7 +2153,7 @@ select option,
   opacity: 1 !important;
 }
 
-/* --- ESTILOS DE DRAG & DROP & SUBTIPOS --- */
+
 .drag-drop-zone {
   border: 2px dashed var(--border-color);
   background-color: rgba(0, 0, 0, 0.2);
@@ -2076,8 +2200,15 @@ select option,
 
 .collage-uploads-row {
   display: flex;
+  flex-direction: column;
   gap: 10px;
   width: 100%;
+}
+
+@media (min-width: 480px) {
+  .collage-uploads-row {
+    flex-direction: row;
+  }
 }
 
 .small-zone {
@@ -2090,7 +2221,7 @@ select option,
   font-size: 0.6rem;
 }
 
-/* Colagem de Imagens no Card */
+
 .collage-layout {
   position: relative;
   width: 100%;
@@ -2132,22 +2263,10 @@ select option,
   z-index: 10 !important;
 }
 
-/* Arte ASCII */
-.ascii-art-card {
-  font-family: monospace;
-  font-size: 0.6rem;
-  line-height: 1.1;
-  color: #00ff66;
-  background-color: #0c0f0f;
-  padding: 16px;
-  overflow: auto;
-  max-height: 220px;
-  white-space: pre;
-  text-align: left;
-  border-bottom: 1px solid var(--border-color);
-}
 
-/* Checklist / Itens de Lista */
+
+
+
 .checklist-container {
   display: flex;
   flex-direction: column;
@@ -2179,39 +2298,13 @@ select option,
   color: var(--text-muted);
 }
 
-/* Gradiente */
-.gradient-card-body {
-  width: 100%;
-  height: 140px;
-  border-bottom: 1px solid var(--border-color);
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding-bottom: 12px;
-}
 
-.gradient-copy-btn {
-  background: rgba(0, 0, 0, 0.7);
-  color: #fff;
-  border: 1px solid #555;
-  font-family: var(--font-mono);
-  font-size: 0.6rem;
-  padding: 4px 8px;
-  cursor: pointer;
-  transition: opacity 0.2s;
-}
 
-.gradient-copy-btn:hover {
-  background: var(--accent-color);
-  color: var(--accent-contrast);
-}
 
-/* Youtube Embed */
 .youtube-embed-container {
   position: relative;
   width: 100%;
-  padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+  padding-bottom: 56.25%; 
   height: 0;
   overflow: hidden;
   border-bottom: 1px solid var(--border-color);
@@ -2227,7 +2320,7 @@ select option,
   border: 0;
 }
 
-/* Voice Recorder UI */
+
 .voice-recorder-ui {
   padding: 16px;
   border: 1px dashed var(--border-color);

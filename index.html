@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ink&static</title>
 
-  <!-- Fontes do Google: Cormorant (Editorial), Special Elite (Typewriter), Space Grotesk (Tech Interface) -->
+  <!-- fontes do google -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -18,7 +18,7 @@
 
 <body class="theme-noir">
 
-  <!-- Filtro SVG para efeito de ruído/grain analógico -->
+  <!-- filtro de ruido svg -->
   <svg id="noise-svg" style="display:none;">
     <filter id="noiseFilter">
       <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="4" stitchTiles="stitch" />
@@ -27,25 +27,31 @@
   </svg>
   <div class="grain-overlay"></div>
   <div class="vignette-overlay"></div>
+  <div id="sidebarOverlay" class="sidebar-overlay"></div>
 
-  <!-- Header do Arquivo -->
+  <!-- cabecalho -->
   <header>
+    <button id="menuToggleBtn" class="menu-toggle-btn" aria-label="Menu" title="Abrir Filtros">
+      <span class="hamburger-line"></span>
+      <span class="hamburger-line"></span>
+      <span class="hamburger-line"></span>
+    </button>
     <div class="header-left">
       <div class="brand-container">
         <h1 class="brand-title">INK_&amp;_STATIC_V.01.log</h1>
         <span class="brand-sub">Mural Visual & Diário Experimental</span>
       </div>
-
-      <!-- Seletor de Temas Grunge -->
-      <div class="theme-picker" aria-label="Seletor de Atmosfera">
-        <button class="theme-dot dot-noir active" onclick="setTheme('noir')" title="Atmosfera: Noir"></button>
-        <button class="theme-dot dot-vinho" onclick="setTheme('vinho')" title="Atmosfera: Vinho"></button>
-        <button class="theme-dot dot-oliva" onclick="setTheme('oliva')" title="Atmosfera: Oliva"></button>
-        <button class="theme-dot dot-petroleo" onclick="setTheme('petroleo')" title="Atmosfera: Petróleo"></button>
-      </div>
     </div>
 
-    <!-- Barra de busca no estilo terminal -->
+    <!-- seletor de temas -->
+    <div class="theme-picker" aria-label="Seletor de Atmosfera">
+      <button class="theme-dot dot-noir active" onclick="setTheme('noir')" title="Atmosfera: Noir"></button>
+      <button class="theme-dot dot-vinho" onclick="setTheme('vinho')" title="Atmosfera: Vinho"></button>
+      <button class="theme-dot dot-oliva" onclick="setTheme('oliva')" title="Atmosfera: Oliva"></button>
+      <button class="theme-dot dot-petroleo" onclick="setTheme('petroleo')" title="Atmosfera: Petróleo"></button>
+    </div>
+
+    <!-- busca estilo terminal -->
     <div class="search-container">
       <span class="search-prompt">&gt;</span>
       <input type="text" id="searchBar" class="search-bar" placeholder="buscar_arquivo..." aria-label="Pesquisar pins">
@@ -53,28 +59,29 @@
     </div>
 
     <div class="header-right">
-      <!-- Alternador de Favoritos -->
+      <!-- favoritos -->
       <button id="favoritesToggle" class="fav-toggle-btn" title="Filtrar por Favoritos">
         <span class="heart-icon">♥</span>
         <span class="fav-label">FAVORITOS</span>
       </button>
 
-      <!-- Botão Criar Novo Pin -->
-      <button id="openCreateModalBtn" class="btn-create" title="Adicionar Novo Registro">+ REGISTRAR_IDEIA</button>
+      <!-- registrar ideia -->
+      <button id="openCreateModalBtn" class="btn-create" title="Adicionar Novo Registro">+ <span class="btn-create-label">REGISTRAR_IDEIA</span></button>
     </div>
   </header>
 
-  <!-- Container Principal -->
+  <!-- layout principal -->
   <div class="app-layout">
 
-    <!-- Painel Lateral / Filtros e Coleções -->
+    <!-- painel lateral -->
     <aside class="sidebar">
+
       <div class="sidebar-section">
         <div class="sidebar-header">
           <h3>UNIVERSOS</h3>
         </div>
         <ul id="universeList" class="sidebar-list">
-          <!-- Inserido dinamicamente via JS -->
+          <!-- universos via js -->
         </ul>
       </div>
 
@@ -94,36 +101,34 @@
           <h3>COLEÇÕES / VIBES</h3>
           <button id="addCollectionBtn" class="btn-icon" title="Nova Coleção" onclick="toggleNewCollectionInput()">+</button>
         </div>
-        <!-- Input inline estilo terminal -->
+        <!-- input de nova colecao -->
         <div id="newCollectionInputContainer" class="terminal-input-container" style="display:none; margin-bottom: 10px;">
           <span class="terminal-prompt">&gt;</span>
           <input type="text" id="newCollectionInput" placeholder="nova_coleção..." aria-label="Nova Coleção">
         </div>
         <div id="vibeContainer" class="vibe-cloud">
-          <!-- Inserido dinamicamente via JS -->
+          <!-- vibes via js -->
         </div>
       </div>
 
       <div class="sidebar-footer">
-        <p>INK &amp; STATIC v0.1</p>
-        <p>Desenvolvido para processos criativos reais.</p>
         <button id="clearAllFilters" class="btn-text" style="display:none;">[Limpar Filtros]</button>
       </div>
     </aside>
 
-    <!-- Área de Conteúdo Principal -->
+    <!-- conteudo principal -->
     <main class="content-area">
-      <!-- Indicador de Filtros Ativos -->
+      <!-- filtros ativos -->
       <div id="filterIndicator" class="filter-indicator" style="display: none;">
         <span class="indicator-text">Filtros ativos:</span>
         <div id="activeFiltersTags" class="active-filters-tags"></div>
         <button id="resetFiltersLink" class="reset-link">redefinir</button>
       </div>
 
-      <!-- Grid Masonry -->
+      <!-- grid masonry -->
       <div id="gallery" class="gallery" role="main" aria-label="Mural Criativo"></div>
 
-      <!-- Estado Vazio -->
+      <!-- estado vazio -->
       <div id="emptyState" class="empty-state" style="display: none;">
         <div class="empty-state-icon">Ø</div>
         <h3>Nenhum registro encontrado</h3>
@@ -133,23 +138,23 @@
     </main>
   </div>
 
-  <!-- ==================== MODAIS ==================== -->
+  <!-- modais -->
 
-  <!-- 1. Modal de Detalhes do Pin (Zine Viewer) -->
+  <!-- modal de detalhes do pin -->
   <div id="pinDetailModal" class="modal" aria-hidden="true">
     <div class="modal-overlay" onclick="closePinDetailModal()"></div>
     <div class="modal-container detail-container zine-paper">
       <button class="modal-close" onclick="closePinDetailModal()">&times;</button>
 
       <div class="zine-grid">
-        <!-- Lado Esquerdo: O Conteúdo Multimídia -->
+        <!-- conteudo de midia -->
         <div class="zine-media-side">
           <div id="detailMediaContent" class="detail-media-wrapper">
-            <!-- Conteúdo inserido dinamicamente dependendo do tipo -->
+            <!-- midia via js -->
           </div>
         </div>
 
-        <!-- Lado Direito: Informações Técnicas e Anotações -->
+        <!-- informacoes e notas -->
         <div class="zine-info-side">
           <div class="zine-header">
             <span id="detailTypeBadge" class="zine-type-badge">TIPO: IMAGEM</span>
@@ -180,7 +185,7 @@
 
           <div class="zine-divider"></div>
 
-          <!-- Bloco de Texto / Notas Pessoais -->
+          <!-- notas do diario -->
           <div class="zine-notes-block">
             <h4 class="notes-header">DIÁRIO / ANOTAÇÕES:</h4>
             <div id="detailDescription" class="notes-content typewriter-text">
@@ -188,11 +193,11 @@
             </div>
           </div>
 
-          <!-- Tags / Coleções -->
+          <!-- colecoes e vibes -->
           <div class="zine-tags-block">
             <h4 class="notes-header">COLEÇÕES / VIBES:</h4>
             <div id="detailTags" class="detail-tags-list">
-              <!-- Inserido dinamicamente -->
+              <!-- tags via js -->
             </div>
           </div>
 
@@ -213,7 +218,7 @@
     </div>
   </div>
 
-  <!-- 2. Modal de Criação de Pin -->
+  <!-- modal de criacao de pin -->
   <div id="pinCreateModal" class="modal" aria-hidden="true">
     <div class="modal-overlay" onclick="closePinCreateModal()"></div>
     <div class="modal-container form-container typewriter-paper">
@@ -223,7 +228,7 @@
       <div class="form-sub">Inserir registro no arquivo criativo pessoal.</div>
 
       <form id="createPinForm" onsubmit="handleCreatePinSubmit(event)">
-        <!-- Seletor de Tipo de Pin -->
+        <!-- tipo de registro -->
         <div class="form-group">
           <label class="form-label">TIPO DE REGISTRO:</label>
           <div class="type-selector-tabs">
@@ -233,8 +238,6 @@
               [aud]</button>
             <button type="button" class="type-tab" data-type="text" onclick="setCreateFormType('text')">LO-FI DIARIES
               [txt]</button>
-            <button type="button" class="type-tab" data-type="static" onclick="setCreateFormType('static')">STATIC
-              ECHOES [ech]</button>
             <button type="button" class="type-tab" data-type="link" onclick="setCreateFormType('link')">NET ARCHIVES
               [lnk]</button>
             <button type="button" class="type-tab" data-type="video" onclick="setCreateFormType('video')">ANALOG DREAMS
@@ -242,15 +245,15 @@
           </div>
         </div>
 
-        <!-- Seletor de Subtipo de Pin -->
+        <!-- seletor de subtipo -->
         <div class="form-group">
           <label for="createSubtype" class="form-label">SUBTIPO DO REGISTRO:</label>
           <select id="createSubtype" class="form-input" onchange="handleCreateSubtypeChange(this.value)">
-            <!-- Preenchido via JS -->
+            <!-- preenchido via js -->
           </select>
         </div>
 
-        <!-- Campos de Texto Comuns -->
+        <!-- campos de texto comuns -->
         <div class="form-row">
           <div class="form-group flex-1">
             <label for="createTitle" class="form-label">TÍTULO DO REGISTRO:</label>
@@ -260,12 +263,12 @@
         </div>
 
 
-        <!-- Inputs Dinâmicos com base no Tipo de Pin -->
+        <!-- inputs dinamicos baseados no tipo -->
         <div class="dynamic-inputs-area">
 
-          <!-- Imagem Inputs -->
+          <!-- campos de imagem -->
           <div id="input-group-image" class="dynamic-input-group">
-            <!-- Polaroid / Imagem única -->
+            <!-- polaroid -->
             <div id="group-image-polaroid" class="subtype-input-group">
               <label class="form-label">ARQUIVO DE IMAGEM (POLAROID):</label>
               <div class="drag-drop-zone" id="imageSingleDropZone">
@@ -276,7 +279,7 @@
 
             </div>
 
-            <!-- Colagem de Imagens (até 3) -->
+            <!-- colagem -->
             <div id="group-image-collage" class="subtype-input-group" style="display:none;">
               <label class="form-label">ARQUIVOS DE IMAGEM DA COLAGEM (MÁXIMO 3):</label>
               <div class="collage-uploads-row">
@@ -298,13 +301,13 @@
               </div>
             </div>
 
-            <!-- Input invisível para URL/ID da Imagem no estado -->
+            <!-- input oculto para url da imagem -->
             <input type="hidden" id="createImageUrl">
           </div>
 
-          <!-- Áudio Inputs -->
+          <!-- campos de audio -->
           <div id="input-group-audio" class="dynamic-input-group" style="display:none;">
-            <!-- Upload de arquivo local de áudio -->
+            <!-- upload de audio -->
             <div id="group-audio-upload" class="subtype-input-group" style="margin-top: 10px;">
               <label class="form-label">ARQUIVO DE ÁUDIO LOCAL (MP3/WAV):</label>
               <div class="drag-drop-zone" id="audioDropZone">
@@ -314,7 +317,7 @@
               </div>
             </div>
 
-            <!-- Gravação de Voz -->
+            <!-- gravar nota de voz -->
             <div id="group-audio-voice" class="subtype-input-group" style="display:none; margin-top: 10px;">
               <label class="form-label">GRAVAÇÃO DE VOZ / AMBIENTE (MÁX 15 SEG):</label>
               <div class="voice-recorder-ui">
@@ -326,51 +329,24 @@
             <input type="hidden" id="createAudioUrl">
           </div>
 
-          <!-- Texto Inputs -->
+          <!-- campos de texto -->
           <div id="input-group-text" class="dynamic-input-group" style="display:none;">
-            <!-- Diário corrido / Notas -->
+            <!-- diario/notas -->
             <div id="group-text-diary" class="subtype-input-group">
               <label for="createPoemText" class="form-label">LETRAS / POESIA / FRASES:</label>
               <textarea id="createPoemText" rows="6" placeholder="Escreva a letra, poema ou frase para destacar..." class="form-input typewriter-input"></textarea>
             </div>
 
-            <!-- Lista de tarefas / Checklist -->
+            <!-- checklist -->
             <div id="group-text-list" class="subtype-input-group" style="display:none;">
               <label for="createListItems" class="form-label">ITENS DA LISTA (UM POR LINHA):</label>
               <textarea id="createListItems" rows="6" placeholder="Comprar fita cassette&#10;Gravar Rhodes&#10;Terminar zine" class="form-input typewriter-input"></textarea>
             </div>
           </div>
 
-          <!-- Static Echoes Inputs -->
-          <div id="input-group-static" class="dynamic-input-group" style="display:none;">
-            <!-- ASCII Art Textarea -->
-            <div id="group-static-ascii" class="subtype-input-group">
-              <label for="createAsciiContent" class="form-label">ARTE ASCII (DIGITE OU COLE):</label>
-              <textarea id="createAsciiContent" rows="8" placeholder="  /\_/\\ \n ( o.o ) \n  > ^ < " class="form-input typewriter-input" style="white-space: pre; font-size: 0.75rem; line-height: 1.2;"></textarea>
-            </div>
 
-            <!-- Sintetizador e Música Externa -->
-            <div id="group-static-synth" class="subtype-input-group" style="display:none;">
-              <label for="createAudioSynth" class="form-label">GERADOR SINTÉTICO (WEB AUDIO):</label>
-              <select id="createAudioSynth" class="form-input">
-                <option value="rain">Chuva & Ruído Rosa (Ambient Drone)</option>
-                <option value="ambient">Teclado Lo-Fi (Dreamy Synth)</option>
-                <option value="lofi">Batida Lo-Fi Inacabada (Old Tape Beat)</option>
-                <option value="space">Sinal Espacial (Oscilador Analógico)</option>
-              </select>
-            </div>
 
-            <!-- CRT Canvas Simulation -->
-            <div id="group-static-crt" class="subtype-input-group" style="display:none;">
-              <label for="createVideoSynth" class="form-label">SIMULAÇÃO CRT INTERATIVA DE OSCILOSCÓPIO:</label>
-              <select id="createVideoSynth" class="form-input">
-                <option value="crt-oscilloscope">Osciloscópio CRT (Linhas Verdes)</option>
-                <option value="static-noise">Ruído Analógico Estático (Televisão Antiga)</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Link Inputs -->
+          <!-- campos de link -->
           <div id="input-group-link" class="dynamic-input-group" style="display:none;">
             <label for="createLinkUrl" class="form-label">URL DO LINK OU VÍDEO DO YOUTUBE:</label>
             <input type="url" id="createLinkUrl" placeholder="https://exemplo.com ou https://youtube.com/watch?v=..." class="form-input">
@@ -378,9 +354,9 @@
             <input type="text" id="createLinkLabel" placeholder="ex: Portfolio de Fulano, Vídeo do Youtube" class="form-input">
           </div>
 
-          <!-- Vídeo Inputs -->
+          <!-- campos de video -->
           <div id="input-group-video" class="dynamic-input-group" style="display:none;">
-            <!-- GIF Animado ou Vídeo Local Upload -->
+            <!-- upload de video/gif -->
             <div id="group-video-upload" class="subtype-input-group" style="margin-top: 10px;">
               <label class="form-label">ARQUIVO DE VÍDEO LOCAL (MP4/WEBM/GIF):</label>
               <div class="drag-drop-zone" id="videoDropZone">
@@ -402,7 +378,7 @@
             class="form-input typewriter-input"></textarea>
         </div>
 
-        <!-- Status e Tags -->
+        <!-- status e favorito -->
         <div class="form-row" style="margin-top: 15px;">
           <div class="form-group flex-1">
             <label for="createStatus" class="form-label">STATUS CRIATIVO:</label>
@@ -422,11 +398,11 @@
           </div>
         </div>
 
-        <!-- Coleções / Vibes -->
+        <!-- colecoes e vibes -->
         <div class="form-group">
           <label class="form-label">COLEÇÕES / VIBES (SELECIONE AS QUE SE APLICAM):</label>
           <div class="tags-checkbox-grid">
-            <!-- Preenchido via JS (vibe tags) -->
+            <!-- preenchido via js -->
           </div>
         </div>
 
@@ -438,9 +414,6 @@
     </div>
   </div>
 
-  <!-- 3. Modal de Criação de Universo removido por simplificação -->
-
-  <!-- Arquivo JS Principal -->
   <script src="script.js"></script>
 </body>
 
