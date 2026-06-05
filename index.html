@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ink&static</title>
+  <title>ink_&_static</title>
 
   <!-- fontes do google -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,7 +13,7 @@
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@300;400;500;600;700&family=Special+Elite&display=swap"
     rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="css/main.css?v=4" />
 </head>
 
 <body class="theme-noir">
@@ -112,7 +112,10 @@
       </div>
 
       <div class="sidebar-footer">
-        <button id="clearAllFilters" class="btn-text" style="display:none;">[Limpar Filtros]</button>
+        <button id="clearAllFilters" class="btn-text" style="display:none; margin-bottom: 8px;">[Limpar Filtros]</button>
+        <button id="exportBackupBtn" class="btn-text" onclick="handleExportBackup()">[Exportar Backup]</button>
+        <button id="importBackupBtn" class="btn-text" onclick="triggerImportBackup()">[Importar Backup]</button>
+        <input type="file" id="importBackupInput" accept=".json" style="display: none;" onchange="handleImportBackup(event)">
       </div>
     </aside>
 
@@ -142,9 +145,9 @@
 
   <!-- modal de detalhes do pin -->
   <div id="pinDetailModal" class="modal" aria-hidden="true">
-    <div class="modal-overlay" onclick="closePinDetailModal()"></div>
+    <div class="modal-overlay" onclick="closeDetailModal()"></div>
     <div class="modal-container detail-container zine-paper">
-      <button class="modal-close" onclick="closePinDetailModal()">&times;</button>
+      <button class="modal-close" onclick="closeDetailModal()">&times;</button>
 
       <div class="zine-grid">
         <!-- conteudo de midia -->
@@ -161,7 +164,9 @@
             <span id="detailId" class="zine-serial">REG_ID: #042</span>
           </div>
 
-          <h2 id="detailTitle" class="zine-title">Título do Registro</h2>
+          <div id="detailTitleContainer" class="zine-title-container">
+            <input type="text" id="detailTitleInput" class="zine-title-input" placeholder="Digite um título..." oninput="autoSaveDetailTitle(this.value)" spellcheck="false">
+          </div>
 
           <div class="zine-meta-grid">
             <div class="meta-item">
@@ -170,7 +175,7 @@
             </div>
             <div class="meta-item">
               <span class="meta-label">STATUS:</span>
-              <select id="detailStatusSelect" class="meta-select-input" onchange="updatePinStatusFromDetail()">
+              <select id="detailStatusSelect" class="meta-select-input" onchange="updatePinStatus()">
                 <option value="ideia">[○] ideia</option>
                 <option value="em progresso">[/] em progresso</option>
                 <option value="finalizado">[x] finalizado</option>
@@ -188,9 +193,7 @@
           <!-- notas do diario -->
           <div class="zine-notes-block">
             <h4 class="notes-header">DIÁRIO / ANOTAÇÕES:</h4>
-            <div id="detailDescription" class="notes-content typewriter-text">
-              Minhas anotações sobre este processo criativo...
-            </div>
+            <textarea id="detailDescriptionInput" class="form-input typewriter-input detail-desc-input" rows="5" placeholder="[Sem anotações no registro]" oninput="autoSaveDetailDescription(this.value)" spellcheck="false"></textarea>
           </div>
 
           <!-- colecoes e vibes -->
@@ -202,16 +205,10 @@
           </div>
 
           <div class="zine-actions" id="detailActionsView">
-            <button id="detailFavoriteBtn" class="btn-action-outline" onclick="toggleFavoriteDetail()">
+            <button id="detailFavoriteBtn" class="btn-action-outline" onclick="toggleDetailFavorite()">
               <span class="heart-icon-btn">♥</span> <span id="detailFavoriteText">FAVORITAR</span>
             </button>
-            <button id="detailEditBtn" class="btn-action-outline" onclick="toggleEditDetail()">[EDITAR_REGISTRO]</button>
-            <button class="btn-action-danger" id="detailDeleteBtn" onclick="deletePinFromDetail()">[EXCLUIR_REGISTRO]</button>
-          </div>
-
-          <div class="zine-actions" id="detailActionsEdit" style="display: none;">
-            <button id="detailSaveBtn" class="btn-submit" onclick="savePinEdits()" style="flex: 1;">[SALVAR_ALTERAÇÕES]</button>
-            <button id="detailCancelBtn" class="btn-cancel" onclick="toggleEditDetail()" style="margin-top: 0; padding: 10px 18px;">[CANCELAR]</button>
+            <button class="btn-action-danger" id="detailDeleteBtn" onclick="deletePin()">[EXCLUIR_REGISTRO]</button>
           </div>
         </div>
       </div>
@@ -220,14 +217,14 @@
 
   <!-- modal de criacao de pin -->
   <div id="pinCreateModal" class="modal" aria-hidden="true">
-    <div class="modal-overlay" onclick="closePinCreateModal()"></div>
+    <div class="modal-overlay" onclick="closeCreateModal()"></div>
     <div class="modal-container form-container typewriter-paper">
-      <button class="modal-close" onclick="closePinCreateModal()">&times;</button>
+      <button class="modal-close" onclick="closeCreateModal()">&times;</button>
 
       <h2 class="form-title">REGISTRAR NOVA IDEIA</h2>
       <div class="form-sub">Inserir registro no arquivo criativo pessoal.</div>
 
-      <form id="createPinForm" onsubmit="handleCreatePinSubmit(event)">
+      <form id="createPinForm" onsubmit="handleCreateSubmit(event)">
         <!-- tipo de registro -->
         <div class="form-group">
           <label class="form-label">TIPO DE REGISTRO:</label>
@@ -238,8 +235,6 @@
               [aud]</button>
             <button type="button" class="type-tab" data-type="text" onclick="setCreateFormType('text')">LO-FI DIARIES
               [txt]</button>
-            <button type="button" class="type-tab" data-type="link" onclick="setCreateFormType('link')">NET ARCHIVES
-              [lnk]</button>
             <button type="button" class="type-tab" data-type="video" onclick="setCreateFormType('video')">ANALOG DREAMS
               [vid]</button>
           </div>
@@ -248,7 +243,7 @@
         <!-- seletor de subtipo -->
         <div class="form-group">
           <label for="createSubtype" class="form-label">SUBTIPO DO REGISTRO:</label>
-          <select id="createSubtype" class="form-input" onchange="handleCreateSubtypeChange(this.value)">
+          <select id="createSubtype" class="form-input" onchange="handleSubtypeChange(this.value)">
             <!-- preenchido via js -->
           </select>
         </div>
@@ -258,7 +253,7 @@
           <div class="form-group flex-1">
             <label for="createTitle" class="form-label">TÍTULO DO REGISTRO:</label>
             <input type="text" id="createTitle" required placeholder="Digite um título expressivo..."
-              class="form-input">
+              class="form-input" spellcheck="false">
           </div>
         </div>
 
@@ -334,24 +329,20 @@
             <!-- diario/notas -->
             <div id="group-text-diary" class="subtype-input-group">
               <label for="createPoemText" class="form-label">LETRAS / POESIA / FRASES:</label>
-              <textarea id="createPoemText" rows="6" placeholder="Escreva a letra, poema ou frase para destacar..." class="form-input typewriter-input"></textarea>
+              <textarea id="createPoemText" rows="6" placeholder="Escreva a letra, poema ou frase para destacar..." class="form-input typewriter-input" spellcheck="false"></textarea>
             </div>
 
             <!-- checklist -->
             <div id="group-text-list" class="subtype-input-group" style="display:none;">
               <label for="createListItems" class="form-label">ITENS DA LISTA (UM POR LINHA):</label>
-              <textarea id="createListItems" rows="6" placeholder="Comprar fita cassette&#10;Gravar Rhodes&#10;Terminar zine" class="form-input typewriter-input"></textarea>
+              <textarea id="createListItems" rows="6" placeholder="Comprar fita cassette&#10;Gravar Rhodes&#10;Terminar zine" class="form-input typewriter-input" spellcheck="false"></textarea>
             </div>
-          </div>
 
-
-
-          <!-- campos de link -->
-          <div id="input-group-link" class="dynamic-input-group" style="display:none;">
-            <label for="createLinkUrl" class="form-label">URL DO LINK OU VÍDEO DO YOUTUBE:</label>
-            <input type="url" id="createLinkUrl" placeholder="https://exemplo.com ou https://youtube.com/watch?v=..." class="form-input">
-            <label for="createLinkLabel" class="form-label" style="margin-top:8px;">NOME DO LINK / ARTISTA / VÍDEO:</label>
-            <input type="text" id="createLinkLabel" placeholder="ex: Portfolio de Fulano, Vídeo do Youtube" class="form-input">
+            <!-- bookmark -->
+            <div id="group-text-bookmark" class="subtype-input-group" style="display:none;">
+              <label for="createLinkUrlText" class="form-label">URL DE REFERÊNCIA:</label>
+              <input type="url" id="createLinkUrlText" placeholder="https://exemplo.com" class="form-input">
+            </div>
           </div>
 
           <!-- campos de video -->
@@ -366,6 +357,12 @@
               </div>
             </div>
 
+            <!-- youtube -->
+            <div id="group-video-youtube" class="subtype-input-group" style="display:none; margin-top: 10px;">
+              <label for="createLinkUrlVideo" class="form-label">URL DO VÍDEO DO YOUTUBE:</label>
+              <input type="url" id="createLinkUrlVideo" placeholder="https://youtube.com/watch?v=..." class="form-input">
+            </div>
+
             <input type="hidden" id="createVideoUrl">
           </div>
 
@@ -375,7 +372,7 @@
           <label for="createDescription" class="form-label">ANOTAÇÕES / DIÁRIO:</label>
           <textarea id="createDescription" rows="4"
             placeholder="Escreva sobre o processo criativo, inspiração, ideias de desenvolvimento..."
-            class="form-input typewriter-input"></textarea>
+            class="form-input typewriter-input" spellcheck="false"></textarea>
         </div>
 
         <!-- status e favorito -->
@@ -407,14 +404,14 @@
         </div>
 
         <div class="form-actions">
-          <button type="button" class="btn-cancel" onclick="closePinCreateModal()">[DESCARTAR]</button>
+          <button type="button" class="btn-cancel" onclick="closeCreateModal()">[DESCARTAR]</button>
           <button type="submit" class="btn-submit">[REGISTRAR_NO_ARQUIVO]</button>
         </div>
       </form>
     </div>
   </div>
 
-  <script src="script.js"></script>
+  <script type="module" src="js/app.js"></script>
 </body>
 
 </html>

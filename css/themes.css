@@ -1,0 +1,63 @@
+/* tema noir */
+body.theme-noir {
+  --bg-color: #0c0d0d;
+  --panel-bg: #151717;
+  --border-color: #2b2e2e;
+  --text-main: #f0ede6;
+  --text-muted: #808383;
+  --accent-color: #d1cdc4;
+  --accent-contrast: #0c0d0d;
+  --shadow-color: rgba(0, 0, 0, 0.85);
+  --paper-bg: #1c1e1e;
+  --paper-line: #2b2e2e;
+  --tape-color: rgba(200, 195, 185, 0.25);
+  --heart-active: #e63946;
+}
+
+/* tema vinho */
+body.theme-vinho {
+  --bg-color: #170a0e;
+  --panel-bg: #241117;
+  --border-color: #3b1d26;
+  --text-main: #f4ebe8;
+  --text-muted: #a6848e;
+  --accent-color: #c93b5a;
+  --accent-contrast: #ffffff;
+  --shadow-color: rgba(12, 4, 7, 0.9);
+  --paper-bg: #30171f;
+  --paper-line: #45212c;
+  --tape-color: rgba(201, 59, 90, 0.2);
+  --heart-active: #ff4d6d;
+}
+
+/* tema oliva */
+body.theme-oliva {
+  --bg-color: #11140e;
+  --panel-bg: #1d2118;
+  --border-color: #313829;
+  --text-main: #f5f4ef;
+  --text-muted: #8e9684;
+  --accent-color: #72825b;
+  --accent-contrast: #11140e;
+  --shadow-color: rgba(8, 10, 7, 0.9);
+  --paper-bg: #272d20;
+  --paper-line: #3b4531;
+  --tape-color: rgba(114, 130, 91, 0.2);
+  --heart-active: #c32f27;
+}
+
+/* tema petroleo */
+body.theme-petroleo {
+  --bg-color: #081115;
+  --panel-bg: #101c23;
+  --border-color: #1c303c;
+  --text-main: #eef4f8;
+  --text-muted: #798d9c;
+  --accent-color: #437d9f;
+  --accent-contrast: #ffffff;
+  --shadow-color: rgba(4, 9, 12, 0.9);
+  --paper-bg: #182832;
+  --paper-line: #243c4c;
+  --tape-color: rgba(67, 125, 159, 0.2);
+  --heart-active: #ff5252;
+}
