@@ -1,25 +1,108 @@
-import { state, DEFAULT_UNIVERSES, MOCK_PINS } from './storage/state.js';
-import { mediaStorage } from './storage/storage.js';
-import { setTheme } from './themes/themes.js';
-import { renderUniverses } from './universes/universes.js';
-import { renderVibes, renderFormVibes, setupNewCollectionListener } from './collections/collections.js';
-import { renderGallery } from './gallery/renderGallery.js';
-import { initCustomSelects } from './utils/dom.js';
-import { setupImageDragDropZones } from './uploads/imageUpload.js';
-import { setupAudioDragDropZones, setupVoiceRecorder } from './uploads/audioUpload.js';
-import { setupVideoDragDropZones } from './uploads/videoUpload.js';
-import { openCreateModal } from './modals/createModal.js';
-import { loadData, saveData } from './services/storageService.js';
-import './modals/detailModal.js';
-import './services/backupService.js';
-import { initShortcuts } from './services/shortcutService.js';
+import { state, DEFAULT_UNIVERSES, MOCK_PINS, mediaStorage, loadData, saveData, saveState } from './storage.js';
+import { renderUniverses, renderVibes, renderFormVibes, setupNewCollectionListener, renderGallery, getFilteredPins } from './gallery.js';
+import { initCustomSelects } from './utils.js';
+import { setupImageDragDropZones, setupAudioDragDropZones, setupVideoDragDropZones, setupVoiceRecorder } from './uploads.js';
+import { openCreateModal, closeCreateModal, openDetailModal, closeDetailModal, toggleDetailFavorite, deletePin } from './modals.js';
 
-// inicializacao do sistema
+// ----------------------------------------------------
+// ATALHOS DE TECLADO (HOTKEYS)
+// ----------------------------------------------------
+export function initShortcuts() {
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const createModal = document.getElementById("pinCreateModal");
+      const detailModal = document.getElementById("pinDetailModal");
+      
+      const isCreateOpen = createModal && createModal.classList.contains("active");
+      const isDetailOpen = detailModal && detailModal.classList.contains("active");
+      
+      if (isCreateOpen || isDetailOpen) {
+        if (isCreateOpen) closeCreateModal();
+        if (isDetailOpen) closeDetailModal();
+        if (document.activeElement) document.activeElement.blur();
+      } else {
+        const activeEl = document.activeElement;
+        const isTyping = activeEl && (
+          activeEl.tagName === 'INPUT' || 
+          activeEl.tagName === 'TEXTAREA' || 
+          activeEl.tagName === 'SELECT' || 
+          activeEl.isContentEditable
+        );
+        if (isTyping) {
+          activeEl.blur();
+        }
+      }
+      return;
+    }
+
+    const activeEl = document.activeElement;
+    const isTyping = activeEl && (
+      activeEl.tagName === 'INPUT' || 
+      activeEl.tagName === 'TEXTAREA' || 
+      activeEl.tagName === 'SELECT' || 
+      activeEl.isContentEditable
+    );
+
+    if (isTyping) return;
+
+    // Tecla N: Registrar nova ideia
+    if (e.key.toLowerCase() === 'n') {
+      const createModal = document.getElementById("pinCreateModal");
+      const detailModal = document.getElementById("pinDetailModal");
+      
+      const isCreateOpen = createModal && createModal.classList.contains("active");
+      const isDetailOpen = detailModal && detailModal.classList.contains("active");
+      
+      if (!isCreateOpen && !isDetailOpen) {
+        e.preventDefault();
+        openCreateModal();
+      }
+    }
+
+    // Tecla /: Focar busca
+    if (e.key === '/') {
+      e.preventDefault();
+      const searchBar = document.getElementById("searchBar");
+      if (searchBar) {
+        searchBar.focus();
+        searchBar.select();
+      }
+    }
+
+    // Setas e atalhos de detalhes
+    if (state.activeDetailPinId) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        
+        const filteredPins = getFilteredPins(state.pins, state.filters);
+        if (filteredPins.length === 0) return;
+        
+        const currentIndex = filteredPins.findIndex(p => p.id === state.activeDetailPinId);
+        if (currentIndex === -1) return;
+        
+        let nextIndex;
+        if (e.key === 'ArrowRight') {
+          nextIndex = (currentIndex + 1) % filteredPins.length;
+        } else {
+          nextIndex = (currentIndex - 1 + filteredPins.length) % filteredPins.length;
+        }
+        
+        openDetailModal(filteredPins[nextIndex].id);
+      } else if (e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        toggleDetailFavorite();
+      } else if (e.key === 'Delete') {
+        e.preventDefault();
+        deletePin();
+      }
+    }
+  });
+}
+
+// ----------------------------------------------------
+// INICIALIZAÇÃO DO SISTEMA
+// ----------------------------------------------------
 export function initApp() {
-  const storedTheme = loadData("creative_archive_theme");
-  if (storedTheme) {
-    setTheme(storedTheme);
-  }
 
   mediaStorage.init().then(() => {
     state.universes = [...DEFAULT_UNIVERSES];
@@ -69,11 +152,11 @@ export function initApp() {
       });
 
       if (migrated) {
-        saveData("creative_archive_pins", state.pins);
+        saveState();
       }
     } else {
       state.pins = [...MOCK_PINS];
-      saveData("creative_archive_pins", state.pins);
+      saveState();
     }
 
     renderUniverses();
@@ -82,7 +165,7 @@ export function initApp() {
     setupEventListeners();
     renderFormVibes();
     
-    // inicializar drag and drops de criacao
+    // Inicializar drag and drops de criacao
     setupImageDragDropZones();
     setupAudioDragDropZones();
     setupVideoDragDropZones();
@@ -95,7 +178,9 @@ export function initApp() {
   });
 }
 
-// escuta de eventos do dom
+// ----------------------------------------------------
+// ESCUTA DE EVENTOS DO DOM
+// ----------------------------------------------------
 export function setupEventListeners() {
   const menuToggleBtn = document.getElementById("menuToggleBtn");
   const sidebar = document.querySelector(".sidebar");
@@ -111,7 +196,7 @@ export function setupEventListeners() {
     menuToggleBtn.onclick = toggleMenu;
     sidebarOverlay.onclick = toggleMenu;
 
-    // delegacao de eventos para fechar a sidebar no mobile
+    // Delegacao de eventos para fechar a sidebar no mobile
     sidebar.onclick = (e) => {
       if (e.target.classList.contains("delete-tag-btn")) {
         return;
@@ -184,7 +269,6 @@ export function setupEventListeners() {
   setupNewCollectionListener();
 }
 
-// redefinir filtros ativos
 export function resetAllFilters() {
   state.filters = {
     search: "",
@@ -212,7 +296,6 @@ export function resetAllFilters() {
   renderGallery();
 }
 
-// inicializar no carregamento do dom
 document.addEventListener("DOMContentLoaded", () => {
   initApp();
 });

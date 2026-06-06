@@ -1,7 +1,57 @@
-import { mediaStorage } from '../storage/storage.js';
-import { limitString } from './helpers.js';
+import { mediaStorage, TYPE_TO_UNIVERSE } from './storage.js';
 
-// resolver caminho de midia local ou remota
+// ----------------------------------------------------
+// HELPERS DE STRING E CONVERSÃO
+// ----------------------------------------------------
+export function limitString(str, num) {
+  if (!str) return "";
+  if (str.length <= num) return str;
+  return str.slice(0, num) + "...";
+}
+
+export function getDefaultSubtype(type) {
+  switch (type) {
+    case "image": return "polaroid";
+    case "audio": return "upload";
+    case "text": return "diary";
+    case "video": return "gif";
+    default: return "";
+  }
+}
+
+export function getYouTubeEmbedUrl(url) {
+  if (!url) return "";
+  let videoId = "";
+  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+  const match = url.match(regExp);
+  if (match && match[2].length === 11) {
+    videoId = match[2];
+  }
+  return videoId ? `https://www.youtube-nocookie.com/embed/${videoId}` : "";
+}
+
+export function getStatusLabel(status) {
+  switch (status) {
+    case "ideia": return "[○] ideia";
+    case "em progresso": return "[/] em progresso";
+    case "finalizado": return "[x] finalizado";
+    case "arquivado": return "[-] arquivado";
+    default: return "[?] status";
+  }
+}
+
+export function getUniverseForPin(type) {
+  return TYPE_TO_UNIVERSE[type] || "COLD SKETCHES";
+}
+
+export function formatDate(dateString) {
+  if (!dateString) return "";
+  return new Date(dateString).toLocaleDateString('pt-BR');
+}
+
+// ----------------------------------------------------
+// GERENCIAMENTO DE DOM E COMPONENTES VISUAIS CUSTOMIZADOS
+// ----------------------------------------------------
 export function resolveMediaSrc(srcString, element, property = "src") {
   if (!srcString) return;
 
@@ -22,7 +72,6 @@ export function resolveMediaSrc(srcString, element, property = "src") {
   }
 }
 
-// converter select html para componente customizado
 export function convertToCustomSelect(selectElement) {
   if (selectElement.dataset.customized === "true") return;
   selectElement.dataset.customized = "true";
@@ -97,14 +146,12 @@ export function convertToCustomSelect(selectElement) {
   selectElement.parentNode.insertBefore(wrapper, selectElement.nextSibling);
 }
 
-// inicializar selects
 export function initCustomSelects() {
   document.querySelectorAll("select").forEach(select => {
     convertToCustomSelect(select);
   });
 }
 
-// sincronizar select visual com valor real
 export function syncCustomSelects() {
   document.querySelectorAll("select").forEach(select => {
     if (select.dataset.customized === "true") {
@@ -127,7 +174,16 @@ export function syncCustomSelects() {
   });
 }
 
-// configurar zona de drag e drop
+// Fechar custom selects ao clicar fora
+document.addEventListener("click", () => {
+  document.querySelectorAll(".custom-select-wrapper").forEach(w => {
+    w.classList.remove("open");
+  });
+});
+
+// ----------------------------------------------------
+// DRAG AND DROP - PROCESSAMENTO BÁSICO DE ARQUIVOS
+// ----------------------------------------------------
 export function setupDragDropZone(zoneId, inputId, previewId) {
   const zone = document.getElementById(zoneId);
   const input = document.getElementById(inputId);
@@ -167,7 +223,6 @@ export function setupDragDropZone(zoneId, inputId, previewId) {
   };
 }
 
-// lidar com selecao de arquivos locais
 export function handleFileSelected(file, input, previewElement) {
   if (!file) return;
 
@@ -204,13 +259,6 @@ export function handleFileSelected(file, input, previewElement) {
   });
 }
 
-// fechar selects clicando fora
-document.addEventListener("click", () => {
-  document.querySelectorAll(".custom-select-wrapper").forEach(w => {
-    w.classList.remove("open");
-  });
-});
-
-// expor funcoes necessarias no escopo global
+// Expor no escopo global
 window.initCustomSelects = initCustomSelects;
 window.syncCustomSelects = syncCustomSelects;

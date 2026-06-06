@@ -1,17 +1,238 @@
-import { state } from '../storage/state.js';
-import { SVG_PLACEHOLDER } from '../storage/state.js';
-import { getDefaultSubtype, getYouTubeEmbedUrl } from '../utils/helpers.js';
-import { resolveMediaSrc, initCustomSelects, syncCustomSelects } from '../utils/dom.js';
-import { toggleAudioPlayer } from '../gallery/renderPin.js';
-import { setupEditImageDragDropZones } from '../uploads/imageUpload.js';
-import { setupEditAudioDragDropZones } from '../uploads/audioUpload.js';
-import { setupEditVideoDragDropZones } from '../uploads/videoUpload.js';
-import { formatDate } from '../utils/dates.js';
-import { saveState } from '../storage/storage.js';
-import { updateCardDOM, queueAutoSave } from './detailEditor.js';
-import './detailActions.js';
+import { state, SVG_PLACEHOLDER, TYPE_SUBTYPES, SUBTYPE_LABELS, saveState } from './storage.js';
+import { getUniverseForPin, getDefaultSubtype, getYouTubeEmbedUrl, formatDate, limitString, resolveMediaSrc, initCustomSelects, syncCustomSelects } from './utils.js';
+import { toggleAudioPlayer, stopAllAudio, toggleFavorite, renderGallery } from './gallery.js';
+import { setupEditImageDragDropZones, setupEditAudioDragDropZones, setupEditVideoDragDropZones } from './uploads.js';
 
-// renderizar o conteudo visual de detalhe/edicao do pin
+// ----------------------------------------------------
+// GERENCIADOR DE MODAL DE CRIAÇÃO
+// ----------------------------------------------------
+let activeCreateFormType = "image";
+
+export function openCreateModal() {
+  const form = document.getElementById("createPinForm");
+  if (form) form.reset();
+
+  document.querySelectorAll(".drag-drop-preview").forEach(preview => {
+    preview.style.display = "none";
+    preview.innerHTML = "";
+  });
+  document.querySelectorAll(".drag-drop-zone input[type='file']").forEach(input => {
+    delete input.dataset.dbUrl;
+  });
+
+  const urls = ["createImageUrl", "createAudioUrl", "createVideoUrl"];
+  urls.forEach(id => {
+    const input = document.getElementById(id);
+    if (input) input.value = "";
+  });
+
+  setCreateFormType("image");
+
+  const modal = document.getElementById("pinCreateModal");
+  if (modal) {
+    modal.classList.add("active");
+    modal.setAttribute("aria-hidden", "false");
+  }
+  syncCustomSelects();
+}
+
+export function closeCreateModal() {
+  const modal = document.getElementById("pinCreateModal");
+  if (modal) {
+    modal.classList.remove("active");
+    modal.setAttribute("aria-hidden", "true");
+  }
+}
+
+export function setCreateFormType(type) {
+  activeCreateFormType = type;
+
+  document.querySelectorAll(".type-tab").forEach(tab => {
+    tab.classList.remove("active");
+    if (tab.getAttribute("data-type") === type) {
+      tab.classList.add("active");
+    }
+  });
+
+  document.querySelectorAll(".dynamic-input-group").forEach(group => {
+    group.style.display = "none";
+  });
+  const activeGroup = document.getElementById(`input-group-${type}`);
+  if (activeGroup) activeGroup.style.display = "block";
+
+  const subtypeSelect = document.getElementById("createSubtype");
+  if (subtypeSelect) {
+    subtypeSelect.innerHTML = "";
+    const subtypes = TYPE_SUBTYPES[type] || [];
+    subtypes.forEach(sub => {
+      const opt = document.createElement("option");
+      opt.value = sub;
+      opt.textContent = SUBTYPE_LABELS[sub] || sub;
+      subtypeSelect.appendChild(opt);
+    });
+    
+    handleSubtypeChange(subtypes[0]);
+  }
+  syncCustomSelects();
+}
+
+export function handleSubtypeChange(subtype) {
+  const activeGroup = document.getElementById(`input-group-${activeCreateFormType}`);
+  if (!activeGroup) return;
+
+  activeGroup.querySelectorAll(".subtype-input-group").forEach(subGroup => {
+    subGroup.style.display = "none";
+  });
+
+  let targetId = "";
+  if (activeCreateFormType === "image") {
+    if (subtype === "polaroid") targetId = "group-image-polaroid";
+  } else if (activeCreateFormType === "audio") {
+    if (subtype === "upload") targetId = "group-audio-upload";
+    else if (subtype === "voice") targetId = "group-audio-voice";
+  } else if (activeCreateFormType === "text") {
+    if (subtype === "diary") targetId = "group-text-diary";
+    else if (subtype === "list") targetId = "group-text-list";
+    else if (subtype === "bookmark") targetId = "group-text-bookmark";
+  } else if (activeCreateFormType === "video") {
+    if (subtype === "gif" || subtype === "upload") targetId = "group-video-upload";
+    else if (subtype === "youtube") targetId = "group-video-youtube";
+  }
+
+  if (targetId) {
+    const targetGroup = document.getElementById(targetId);
+    if (targetGroup) targetGroup.style.display = "block";
+  }
+  syncCustomSelects();
+}
+
+export function handleCreateSubmit(e) {
+  e.preventDefault();
+
+  const title = document.getElementById("createTitle").value.trim();
+  const subtype = document.getElementById("createSubtype").value;
+  const universe = getUniverseForPin(activeCreateFormType);
+  const description = document.getElementById("createDescription").value.trim();
+  const status = document.getElementById("createStatus").value;
+  const favorite = document.getElementById("createFavorite").checked;
+
+  const vibes = [];
+  document.querySelectorAll("input[name='createVibes']:checked").forEach(cb => {
+    vibes.push(cb.value);
+  });
+
+  const id = `reg-${Date.now()}`;
+  const createdAt = new Date().toISOString();
+
+  const newPin = {
+    id,
+    title,
+    universe,
+    description,
+    status,
+    favorite,
+    vibes,
+    createdAt,
+    type: activeCreateFormType,
+    subtype
+  };
+
+  switch (activeCreateFormType) {
+    case "image":
+      if (subtype === "polaroid") {
+        const fileInput = document.getElementById("imageSingleFileInput");
+        if (fileInput && fileInput.dataset.dbUrl) {
+          newPin.imageUrl = fileInput.dataset.dbUrl;
+        } else {
+          newPin.imageUrl = document.getElementById("createImageUrl").value.trim() || SVG_PLACEHOLDER;
+        }
+      }
+      break;
+
+    case "audio":
+      if (subtype === "voice") {
+        newPin.audioUrl = document.getElementById("createAudioUrl").value.trim();
+      } else if (subtype === "upload") {
+        const fileInput = document.getElementById("audioFileInput");
+        if (fileInput && fileInput.dataset.dbUrl) {
+          newPin.audioUrl = fileInput.dataset.dbUrl;
+        } else {
+          newPin.audioUrl = document.getElementById("createAudioUrl").value.trim();
+        }
+      }
+      break;
+
+    case "text":
+      if (subtype === "diary") {
+        newPin.textContent = document.getElementById("createPoemText").value;
+      } else if (subtype === "list") {
+        newPin.listItems = document.getElementById("createListItems").value.split("\n")
+          .map(item => item.trim())
+          .filter(Boolean)
+          .map(item => ({ text: item, checked: false }));
+      } else if (subtype === "bookmark") {
+        newPin.linkUrl = document.getElementById("createLinkUrlText").value.trim() || "https://google.com";
+        newPin.linkLabel = title;
+      }
+      break;
+
+    case "video":
+      if (subtype === "gif" || subtype === "upload") {
+        const fileInput = document.getElementById("videoFileInput");
+        if (fileInput && fileInput.dataset.dbUrl) {
+          newPin.videoUrl = fileInput.dataset.dbUrl;
+        } else {
+          newPin.videoUrl = document.getElementById("createVideoUrl").value.trim();
+        }
+      } else if (subtype === "youtube") {
+        newPin.linkUrl = document.getElementById("createLinkUrlVideo").value.trim() || "https://google.com";
+        newPin.linkLabel = title;
+      }
+      break;
+  }
+
+  state.pins.unshift(newPin); 
+  saveState();
+
+  closeCreateModal();
+  renderGallery();
+}
+
+// ----------------------------------------------------
+// GERENCIADOR DE MODAL DE DETALHES
+// ----------------------------------------------------
+export function openDetailModal(id) {
+  const pin = state.pins.find(p => p.id === id);
+  if (!pin) return;
+
+  state.activeDetailPinId = id;
+
+  renderDetailContent(pin);
+
+  const modal = document.getElementById("pinDetailModal");
+  if (modal) {
+    modal.classList.add("active");
+    modal.setAttribute("aria-hidden", "false");
+  }
+}
+
+export function closeDetailModal() {
+  forceSavePending();
+  const modal = document.getElementById("pinDetailModal");
+  if (modal) {
+    modal.classList.remove("active");
+    modal.setAttribute("aria-hidden", "true");
+  }
+  state.activeDetailPinId = null;
+}
+
+export function setupDetailModal() {
+  // Gerenciado visualmente
+}
+
+// ----------------------------------------------------
+// RENDERIZADOR INTERNO DOS DETALHES
+// ----------------------------------------------------
 export function renderDetailContent(pin) {
   document.getElementById("detailId").textContent = `REG_ID: #${pin.id}`;
   document.getElementById("detailTypeBadge").textContent = pin.universe;
@@ -32,7 +253,6 @@ export function renderDetailContent(pin) {
     }
   }
 
-  // Preencher campos de texto do painel de informacoes
   const titleInput = document.getElementById("detailTitleInput");
   if (titleInput) {
     titleInput.value = pin.title;
@@ -43,7 +263,6 @@ export function renderDetailContent(pin) {
     descInput.value = pin.description || "";
   }
 
-  // Renderizar caixas de tag checkbox interativas
   const tagsContainer = document.getElementById("detailTags");
   if (tagsContainer) {
     tagsContainer.innerHTML = "";
@@ -77,7 +296,6 @@ export function renderDetailContent(pin) {
   syncCustomSelects();
 }
 
-// renderizar midia baseada no tipo e subtipo em painel unificado (exibicao + input)
 export function renderMedia(pin, mediaContainer) {
   const subtype = pin.subtype || getDefaultSubtype(pin.type);
 
@@ -108,60 +326,6 @@ export function renderMedia(pin, mediaContainer) {
             updateCardDOM(pin);
             resolveMediaSrc(pin.imageUrl, mediaContainer.querySelector("#detailPolaroidImg"), "src");
           });
-        }
-      } else if (subtype === "collage") {
-        mediaContainer.innerHTML = `
-          <div style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 15px;">
-            <div class="collage-layout" style="height: 250px; width: 100%;">
-              <img class="collage-img" id="collage-img-1" src="">
-              <img class="collage-img" id="collage-img-2" src="">
-              <img class="collage-img" id="collage-img-3" src="">
-            </div>
-            <div class="edit-media-group" style="width: 100%;">
-              <label class="form-label">ALTERAR IMAGENS DA COLAGEM (MÁXIMO 3):</label>
-              <div class="collage-uploads-row">
-                <div class="drag-drop-zone small-zone" id="editCollageDropZone1">
-                  <span class="drag-drop-text">[IMG 1]</span>
-                  <input type="file" id="editCollageFileInput1" accept="image/*" style="display: none;">
-                  <div class="drag-drop-preview" id="editCollagePreview1" style="display: none;"></div>
-                </div>
-                <div class="drag-drop-zone small-zone" id="editCollageDropZone2">
-                  <span class="drag-drop-text">[IMG 2]</span>
-                  <input type="file" id="editCollageFileInput2" accept="image/*" style="display: none;">
-                  <div class="drag-drop-preview" id="editCollagePreview2" style="display: none;"></div>
-                </div>
-                <div class="drag-drop-zone small-zone" id="editCollageDropZone3">
-                  <span class="drag-drop-text">[IMG 3]</span>
-                  <input type="file" id="editCollageFileInput3" accept="image/*" style="display: none;">
-                  <div class="drag-drop-preview" id="editCollagePreview3" style="display: none;"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
-        const imgs = mediaContainer.querySelectorAll(".collage-img");
-        const urls = pin.collageUrls || [];
-        for (let i = 0; i < 3; i++) {
-          if (urls[i]) resolveMediaSrc(urls[i], imgs[i], "src");
-          else imgs[i].style.display = "none";
-        }
-        setupEditImageDragDropZones(pin);
-
-        for (let i = 1; i <= 3; i++) {
-          const colInput = mediaContainer.querySelector(`#editCollageFileInput${i}`);
-          if (colInput) {
-            colInput.addEventListener('dbUrlSaved', (e) => {
-              if (!pin.collageUrls) pin.collageUrls = [];
-              pin.collageUrls[i - 1] = e.detail.dbUrl;
-              saveState();
-              updateCardDOM(pin);
-              const targetImg = mediaContainer.querySelector(`#collage-img-${i}`);
-              if (targetImg) {
-                targetImg.style.display = "block";
-                resolveMediaSrc(e.detail.dbUrl, targetImg, "src");
-              }
-            });
-          }
         }
       }
       break;
@@ -260,9 +424,7 @@ export function renderMedia(pin, mediaContainer) {
         const textarea = mediaContainer.querySelector("#detailTextContentInput");
         if (textarea) {
           setTimeout(() => {
-            if (typeof window.autoGrowTextarea === "function") {
-              window.autoGrowTextarea(textarea);
-            }
+            autoGrowTextarea(textarea);
           }, 0);
         }
       } else if (subtype === "list") {
@@ -273,7 +435,7 @@ export function renderMedia(pin, mediaContainer) {
         `;
         const checklistEditor = mediaContainer.querySelector("#detailChecklistEditor");
         if (checklistEditor) {
-          window.renderInteractiveChecklist(pin, checklistEditor);
+          renderInteractiveChecklist(pin, checklistEditor);
         }
       } else if (subtype === "bookmark") {
         mediaContainer.innerHTML = `
@@ -345,7 +507,6 @@ export function renderMedia(pin, mediaContainer) {
         mediaContainer.innerHTML = `
           <div style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 15px;">
             <div id="youtubePlayerArea" style="width: 100%; display: flex; justify-content: center;">
-              <!-- Iframe preenchido via js -->
             </div>
             <div class="edit-media-group" style="width: 100%;">
               <label class="form-label">URL DO VÍDEO DO YOUTUBE:</label>
@@ -379,8 +540,6 @@ export function renderMedia(pin, mediaContainer) {
       break;
   }
 }
-
-
 
 export function autoGrowTextarea(el) {
   if (!el) return;
@@ -418,7 +577,6 @@ export function renderInteractiveChecklist(pin, container) {
     input.placeholder = "";
     input.spellcheck = false;
 
-    // Conectar eventos
     input.oninput = (e) => {
       item.text = e.target.value;
       queueAutoSave(pin);
@@ -430,26 +588,21 @@ export function renderInteractiveChecklist(pin, container) {
       if (e.key === "Enter") {
         e.preventDefault();
         
-        // Dividir texto no cursor
         const currentText = input.value;
         const textBeforeCursor = currentText.substring(0, cursorPosition);
         const textAfterCursor = currentText.substring(cursorPosition);
 
-        // Atualizar o item atual
         item.text = textBeforeCursor;
         input.value = textBeforeCursor;
 
-        // Criar novo item
         const newItem = { text: textAfterCursor, checked: false };
         pin.listItems.splice(index + 1, 0, newItem);
         
         saveState();
         updateCardDOM(pin);
 
-        // Re-renderizar e focar
-        window.renderInteractiveChecklist(pin, container);
+        renderInteractiveChecklist(pin, container);
 
-        // Focar no novo input
         const rows = container.querySelectorAll(".checklist-edit-item");
         const nextRow = rows[index + 1];
         if (nextRow) {
@@ -467,17 +620,14 @@ export function renderInteractiveChecklist(pin, container) {
             const prevItem = pin.listItems[index - 1];
             const originalPrevTextLength = prevItem.text.length;
 
-            // Concatenar texto do item atual ao anterior
             prevItem.text += item.text;
 
-            // Remover item atual
             pin.listItems.splice(index, 1);
 
             saveState();
             updateCardDOM(pin);
 
-            // Re-renderizar e focar anterior
-            window.renderInteractiveChecklist(pin, container);
+            renderInteractiveChecklist(pin, container);
 
             const rows = container.querySelectorAll(".checklist-edit-item");
             const prevRow = rows[index - 1];
@@ -526,7 +676,266 @@ export function renderInteractiveChecklist(pin, container) {
   });
 }
 
-// expor no global
+// ----------------------------------------------------
+// EDITOR INTERNO E SALVAMENTO AUTOMÁTICO (DEBOUNCE)
+// ----------------------------------------------------
+let autoSaveTimeout = null;
+let pendingPinToSave = null;
+
+export function queueAutoSave(pin) {
+  pendingPinToSave = pin;
+
+  if (autoSaveTimeout) {
+    clearTimeout(autoSaveTimeout);
+  }
+
+  autoSaveTimeout = setTimeout(() => {
+    forceSavePending();
+  }, 2000);
+}
+
+export function forceSavePending() {
+  if (autoSaveTimeout) {
+    clearTimeout(autoSaveTimeout);
+    autoSaveTimeout = null;
+  }
+
+  if (pendingPinToSave) {
+    saveState();
+    updateCardDOM(pendingPinToSave);
+    pendingPinToSave = null;
+  }
+}
+
+export function updateCardDOM(pin) {
+  const card = document.querySelector(`.pin[data-id="${pin.id}"]`);
+  if (!card) return;
+
+  const titleEl = card.querySelector(".pin-card-title");
+  if (titleEl) {
+    titleEl.textContent = pin.title;
+  }
+
+  const descEl = card.querySelector(".link-description");
+  if (descEl) {
+    descEl.textContent = limitString(pin.description, 80);
+  }
+
+  const tagsPrevEl = card.querySelector(".pin-tags-preview");
+  if (tagsPrevEl) {
+    tagsPrevEl.innerHTML = "";
+    if (pin.vibes) {
+      pin.vibes.forEach(tag => {
+        const span = document.createElement("span");
+        span.className = "pin-tag-inline";
+        span.textContent = `#${tag}`;
+        tagsPrevEl.appendChild(span);
+      });
+    }
+  }
+
+  const quoteEl = card.querySelector(".text-quote");
+  if (quoteEl) {
+    quoteEl.textContent = pin.textContent || "";
+  }
+
+  const urlEl = card.querySelector(".link-url-text");
+  if (urlEl) {
+    urlEl.textContent = pin.linkUrl || "";
+  }
+  const labelEl = card.querySelector(".link-label-title");
+  if (labelEl) {
+    labelEl.textContent = pin.title || "Acessar link";
+  }
+  const cardBtn = card.querySelector(".card-link-btn");
+  if (cardBtn) {
+    cardBtn.href = pin.linkUrl || "";
+  }
+
+  const checklistContainer = card.querySelector(".checklist-container");
+  if (checklistContainer) {
+    const oldItems = checklistContainer.querySelectorAll(".checklist-item");
+    oldItems.forEach(el => el.remove());
+    
+    const rippedEdge = checklistContainer.querySelector(".ripped-edge-bottom");
+    const listItems = pin.listItems || [];
+    listItems.forEach(item => {
+      const itemDiv = document.createElement("div");
+      itemDiv.className = `checklist-item ${item.checked ? 'checked' : ''}`;
+      
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = item.checked;
+      
+      const textSpan = document.createElement("span");
+      textSpan.textContent = item.text;
+      
+      itemDiv.append(checkbox, textSpan);
+      itemDiv.onclick = (e) => {
+        e.stopPropagation();
+        item.checked = !item.checked;
+        checkbox.checked = item.checked;
+        itemDiv.classList.toggle("checked", item.checked);
+        saveState();
+        const detailCB = document.querySelector(`#detailChecklistEditor .checklist-edit-item[data-index="${listItems.indexOf(item)}"] .checklist-item-cb`);
+        if (detailCB) {
+          detailCB.checked = item.checked;
+        }
+      };
+      
+      if (rippedEdge) {
+        checklistContainer.insertBefore(itemDiv, rippedEdge);
+      } else {
+        checklistContainer.appendChild(itemDiv);
+      }
+    });
+  }
+}
+
+export function autoSaveDetailTitle(value) {
+  if (!state.activeDetailPinId) return;
+  const pin = state.pins.find(p => p.id === state.activeDetailPinId);
+  if (!pin) return;
+  pin.title = value.trim() || "[Sem título]";
+  queueAutoSave(pin);
+}
+
+export function autoSaveDetailDescription(value) {
+  if (!state.activeDetailPinId) return;
+  const pin = state.pins.find(p => p.id === state.activeDetailPinId);
+  if (!pin) return;
+  pin.description = value.trim();
+  queueAutoSave(pin);
+}
+
+export function autoSaveDetailVibes() {
+  if (!state.activeDetailPinId) return;
+  const pin = state.pins.find(p => p.id === state.activeDetailPinId);
+  if (!pin) return;
+
+  const selectedVibes = [];
+  document.querySelectorAll("input[name='editVibes']:checked").forEach(cb => {
+    selectedVibes.push(cb.value);
+  });
+  pin.vibes = selectedVibes;
+  saveState();
+  updateCardDOM(pin);
+}
+
+export function autoSaveTextContent(value) {
+  if (!state.activeDetailPinId) return;
+  const pin = state.pins.find(p => p.id === state.activeDetailPinId);
+  if (!pin) return;
+  pin.textContent = value;
+  queueAutoSave(pin);
+}
+
+export function autoSaveListItems(value) {
+  if (!state.activeDetailPinId) return;
+  const pin = state.pins.find(p => p.id === state.activeDetailPinId);
+  if (!pin) return;
+
+  pin.listItems = value.split("\n")
+    .map(item => item.trim())
+    .filter(Boolean)
+    .map(item => {
+      const oldItem = pin.listItems && pin.listItems.find(i => i.text === item);
+      return {
+        text: item,
+        checked: oldItem ? oldItem.checked : false
+      };
+    });
+  
+  queueAutoSave(pin);
+  
+  if (typeof window.refreshChecklistDisplay === 'function') {
+    window.refreshChecklistDisplay(pin);
+  }
+}
+
+export function autoSaveLinkUrl(value) {
+  if (!state.activeDetailPinId) return;
+  const pin = state.pins.find(p => p.id === state.activeDetailPinId);
+  if (!pin) return;
+  pin.linkUrl = value.trim() || "https://google.com";
+  queueAutoSave(pin);
+
+  if (typeof window.refreshMediaPreview === 'function') {
+    window.refreshMediaPreview(pin);
+  }
+}
+
+// ----------------------------------------------------
+// AÇÕES DO MODAL (EXCLUIR / FAVORITAR / STATUS)
+// ----------------------------------------------------
+export function deletePin() {
+  if (!state.activeDetailPinId) return;
+  if (confirm("Tem certeza que deseja excluir permanentemente este registro do arquivo criativo?")) {
+    state.pins = state.pins.filter(p => p.id !== state.activeDetailPinId);
+
+    if (state.playingPinId === state.activeDetailPinId) {
+      stopAllAudio();
+    }
+
+    saveState();
+    closeDetailModal();
+    renderGallery();
+  }
+}
+
+export function toggleDetailFavorite() {
+  if (!state.activeDetailPinId) return;
+  toggleFavorite(state.activeDetailPinId);
+
+  const pin = state.pins.find(p => p.id === state.activeDetailPinId);
+  const favBtn = document.getElementById("detailFavoriteBtn");
+  const favText = document.getElementById("detailFavoriteText");
+
+  if (favBtn && favText && pin) {
+    if (pin.favorite) {
+      favBtn.classList.add("active");
+      favText.textContent = "FAVORITADO";
+    } else {
+      favBtn.classList.remove("active");
+      favText.textContent = "FAVORITAR";
+    }
+  }
+}
+
+export function updatePinStatus() {
+  if (!state.activeDetailPinId) return;
+  const pin = state.pins.find(p => p.id === state.activeDetailPinId);
+  const selectVal = document.getElementById("detailStatusSelect").value;
+  if (pin) {
+    pin.status = selectVal;
+    saveState();
+    renderGallery();
+  }
+}
+
+// Expor no escopo global para eventos inline
+window.openCreateModal = openCreateModal;
+window.closeCreateModal = closeCreateModal;
+window.setCreateFormType = setCreateFormType;
+window.handleSubtypeChange = handleSubtypeChange;
+window.handleCreateSubmit = handleCreateSubmit;
+
+window.openDetailModal = openDetailModal;
+window.closeDetailModal = closeDetailModal;
+window.setupDetailModal = setupDetailModal;
+
 window.renderDetailContent = renderDetailContent;
 window.autoGrowTextarea = autoGrowTextarea;
 window.renderInteractiveChecklist = renderInteractiveChecklist;
+
+window.autoSaveDetailTitle = autoSaveDetailTitle;
+window.autoSaveDetailDescription = autoSaveDetailDescription;
+window.autoSaveDetailVibes = autoSaveDetailVibes;
+window.autoSaveTextContent = autoSaveTextContent;
+window.autoSaveListItems = autoSaveListItems;
+window.autoSaveLinkUrl = autoSaveLinkUrl;
+window.forceSavePending = forceSavePending;
+
+window.deletePin = deletePin;
+window.toggleDetailFavorite = toggleDetailFavorite;
+window.updatePinStatus = updatePinStatus;

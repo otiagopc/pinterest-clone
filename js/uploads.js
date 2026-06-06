@@ -1,13 +1,42 @@
-import { setupDragDropZone } from '../utils/dom.js';
-import { mediaStorage } from '../storage/storage.js';
-import { getDefaultSubtype } from '../utils/helpers.js';
+import { setupDragDropZone, getDefaultSubtype } from './utils.js';
+import { mediaStorage } from './storage.js';
 
-// configurar drag e drop de audio
+// ----------------------------------------------------
+// UPLOAD DE IMAGENS & COLAGENS
+// ----------------------------------------------------
+export function setupImageDragDropZones() {
+  setupDragDropZone("imageSingleDropZone", "imageSingleFileInput", "imageSinglePreview");
+}
+
+export function setupEditImageDragDropZones(pin) {
+  const subtype = pin.subtype || getDefaultSubtype(pin.type);
+
+  if (subtype === "polaroid") {
+    setupDragDropZone("editImageSingleDropZone", "editImageSingleFileInput", "editImageSinglePreview");
+    if (pin.imageUrl) {
+      const preview = document.getElementById("editImageSinglePreview");
+      if (preview) {
+        preview.style.display = "block";
+        if (pin.imageUrl.startsWith("db://")) {
+          const dbKey = pin.imageUrl.replace("db://", "");
+          mediaStorage.getMedia(dbKey).then(blob => {
+            if (blob) preview.innerHTML = `<img src="${URL.createObjectURL(blob)}" alt="Preview">`;
+          });
+        } else {
+          preview.innerHTML = `<img src="${pin.imageUrl}" alt="Preview">`;
+        }
+      }
+    }
+  }
+}
+
+// ----------------------------------------------------
+// UPLOAD E GRAVAÇÃO DE ÁUDIO
+// ----------------------------------------------------
 export function setupAudioDragDropZones() {
   setupDragDropZone("audioDropZone", "audioFileInput", "audioPreview");
 }
 
-// configurar visualizacao de edicao de audio
 export function setupEditAudioDragDropZones(pin) {
   const subtype = pin.subtype || getDefaultSubtype(pin.type);
 
@@ -29,7 +58,6 @@ export function setupEditAudioDragDropZones(pin) {
   }
 }
 
-// inicializar gravador de voz generico
 function initVoiceRecorderUI(recBtnId, statusDivId, urlInputId) {
   const recBtn = document.getElementById(recBtnId);
   const statusDiv = document.getElementById(statusDivId);
@@ -117,12 +145,36 @@ function initVoiceRecorderUI(recBtnId, statusDivId, urlInputId) {
   }
 }
 
-// configurar gravador de voz para criacao
 export function setupVoiceRecorder() {
   initVoiceRecorderUI("voiceRecBtn", "voiceRecStatus", "createAudioUrl");
 }
 
-// configurar gravador de voz para edicao
 export function setupEditVoiceRecorder() {
   initVoiceRecorderUI("editVoiceRecBtn", "editVoiceRecStatus", "editAudioUrl");
+}
+
+// ----------------------------------------------------
+// UPLOAD DE VÍDEOS & GIFS
+// ----------------------------------------------------
+export function setupVideoDragDropZones() {
+  setupDragDropZone("videoDropZone", "videoFileInput", "videoPreview");
+}
+
+export function setupEditVideoDragDropZones(pin) {
+  const subtype = pin.subtype || getDefaultSubtype(pin.type);
+
+  if (subtype === "gif" || subtype === "upload") {
+    setupDragDropZone("editVideoDropZone", "editVideoFileInput", "editVideoPreview");
+    if (pin.videoUrl) {
+      const preview = document.getElementById("editVideoPreview");
+      if (preview) {
+        preview.style.display = "block";
+        if (pin.videoUrl.startsWith("db://")) {
+          preview.innerHTML = `<span style="color:var(--accent-color);">[MÍDIA SALVA]</span>`;
+        } else {
+          preview.innerHTML = `<span style="color:var(--accent-color);">[LINK DE MÍDIA SALVO]</span>`;
+        }
+      }
+    }
+  }
 }
