@@ -1,4 +1,4 @@
-﻿/* modal base */
+/* modal base */
 .modal {
   position: fixed;
   inset: 0;
@@ -1016,6 +1016,7 @@ textarea:focus {
   height: 38px;
   position: relative;
   width: 100%;
+  min-width: 0;
   outline: 2px dashed transparent;
   outline-offset: 0px;
   transition: border-color 0.3s, outline-color 0.3s;
@@ -1042,6 +1043,7 @@ textarea:focus {
   font-family: var(--font-mono);
   font-size: 0.85rem;
   width: 100%;
+  min-width: 0;
   transition: none;
 }
 
@@ -1064,3 +1066,24 @@ textarea:focus {
 .search-clear-btn:hover {
   color: var(--text-main);
 }
+
+@media (max-width: 767px) {
+  .btn-create {
+    width: auto;
+    padding: 8px 12px;
+  }
+  .btn-create-label {
+    display: inline;
+  }
+  .fav-toggle-btn {
+    padding: 8px 14px;
+    width: auto;
+  }
+  .fav-toggle-btn .heart-icon {
+    margin-right: 6px;
+  }
+  .fav-label {
+    display: inline;
+  }
+}
+

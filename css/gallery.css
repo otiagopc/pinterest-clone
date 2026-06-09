@@ -219,14 +219,8 @@
   gap: 10px;
 }
 
-.pin-status {
-  font-size: 0.7rem;
-  font-family: var(--font-mono);
-  color: var(--text-main);
-  background: rgba(255, 255, 255, 0.05);
-  padding: 2px 6px;
-  border: 1px solid var(--border-color);
-}
+
+
 
 .pin-tags-preview {
   display: flex;

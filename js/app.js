@@ -111,7 +111,7 @@ export function initApp() {
     if (storedCollections) {
       state.collections = storedCollections;
     } else {
-      const initialSeed = ["nostalgic", "lonely", "rain", "midnight", "dreamy", "noisy", "decay", "projeto-zine", "album-single"];
+      const initialSeed = ["ideia", "em-progresso", "finalizado", "arquivado", "nostalgic", "lonely", "rain", "midnight", "dreamy", "noisy", "decay", "projeto-zine", "album-single"];
       const existingPinsVibes = new Set();
       
       const storedPinsData = loadData("creative_archive_pins");
@@ -136,17 +136,41 @@ export function initApp() {
       saveData("creative_archive_collections", state.collections);
     }
 
+    // Garantir que as coleções de status existam mesmo para usuários antigos
+    const statusCollections = ["ideia", "em-progresso", "finalizado", "arquivado"];
+    let collectionsChanged = false;
+    statusCollections.forEach(sc => {
+      if (!state.collections.includes(sc)) {
+        state.collections.unshift(sc);
+        collectionsChanged = true;
+      }
+    });
+    if (collectionsChanged) {
+      saveData("creative_archive_collections", state.collections);
+    }
+
     const storedPins = loadData("creative_archive_pins");
     if (storedPins) {
       state.pins = storedPins;
       
+      // Migração: converter pin.status em uma entrada em pin.vibes[]
       let migrated = false;
+      const statusToSlug = {
+        "ideia": "ideia",
+        "em progresso": "em-progresso",
+        "refinando": "em-progresso",
+        "finalizado": "finalizado",
+        "arquivado": "arquivado",
+        "pausado": "arquivado"
+      };
       state.pins.forEach(pin => {
-        if (pin.status === "refinando") {
-          pin.status = "em progresso";
-          migrated = true;
-        } else if (pin.status === "pausado") {
-          pin.status = "arquivado";
+        if (pin.status) {
+          const slug = statusToSlug[pin.status] || pin.status.replace(/\s+/g, "-").toLowerCase();
+          if (!pin.vibes) pin.vibes = [];
+          if (!pin.vibes.includes(slug)) {
+            pin.vibes.push(slug);
+          }
+          delete pin.status;
           migrated = true;
         }
       });
@@ -243,22 +267,6 @@ export function setupEventListeners() {
   const emptyBtn = document.getElementById("emptyCreateBtn");
   if (emptyBtn) emptyBtn.onclick = () => openCreateModal();
 
-  document.querySelectorAll("#statusList li").forEach(item => {
-    item.onclick = () => {
-      const targetStatus = item.getAttribute("data-status");
-      document.querySelectorAll("#statusList li").forEach(li => li.classList.remove("active"));
-
-      if (state.filters.status === targetStatus && targetStatus !== "all") {
-        state.filters.status = "all";
-        const allLi = document.querySelector("#statusList li[data-status='all']");
-        if (allLi) allLi.classList.add("active");
-      } else {
-        item.classList.add("active");
-        state.filters.status = targetStatus;
-      }
-      renderGallery();
-    };
-  });
 
   const clearBtn = document.getElementById("clearAllFilters");
   if (clearBtn) clearBtn.onclick = () => resetAllFilters();
@@ -273,7 +281,6 @@ export function resetAllFilters() {
   state.filters = {
     search: "",
     universe: "all",
-    status: "all",
     type: "all",
     vibe: "all",
     favorites: false
@@ -286,10 +293,6 @@ export function resetAllFilters() {
 
   const favoritesToggle = document.getElementById("favoritesToggle");
   if (favoritesToggle) favoritesToggle.classList.remove("active");
-
-  document.querySelectorAll("#statusList li").forEach(li => li.classList.remove("active"));
-  const allLi = document.querySelector("#statusList li[data-status='all']");
-  if (allLi) allLi.classList.add("active");
 
   renderUniverses();
   renderVibes();

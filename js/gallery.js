@@ -1,5 +1,5 @@
 import { state, saveState, saveData, mediaStorage, SVG_PLACEHOLDER } from './storage.js';
-import { getDefaultSubtype, getYouTubeEmbedUrl, getStatusLabel, limitString, resolveMediaSrc } from './utils.js';
+import { getDefaultSubtype, getYouTubeEmbedUrl, limitString, resolveMediaSrc } from './utils.js';
 
 // ----------------------------------------------------
 // GERENCIADOR DE UNIVERSOS
@@ -211,7 +211,7 @@ export function getFilteredPins(pins, filters) {
     }
     
     if (filters.universe !== "all" && pin.universe !== filters.universe) return false;
-    if (filters.status !== "all" && pin.status !== filters.status) return false;
+
     if (filters.vibe !== "all" && (!pin.vibes || !pin.vibes.includes(filters.vibe))) return false;
     if (filters.favorites && !pin.favorite) return false;
 
@@ -411,10 +411,6 @@ export function createPinCard(pin) {
   const metaRow = document.createElement("div");
   metaRow.className = "pin-meta-row";
 
-  const status = document.createElement("span");
-  status.className = "pin-status";
-  status.textContent = getStatusLabel(pin.status);
-
   const tagsPrev = document.createElement("div");
   tagsPrev.className = "pin-tags-preview";
   if (pin.vibes) {
@@ -426,7 +422,7 @@ export function createPinCard(pin) {
     });
   }
 
-  metaRow.append(status, tagsPrev);
+  metaRow.append(tagsPrev);
   footer.append(titleRow, metaRow);
 
   card.append(header, body, footer);
@@ -521,7 +517,7 @@ export function renderGallery() {
   gallery.innerHTML = "";
 
   const filteredPins = getFilteredPins(state.pins, state.filters);
-  const hasActiveFilters = state.filters.search || state.filters.universe !== "all" || state.filters.status !== "all" || state.filters.vibe !== "all" || state.filters.favorites;
+  const hasActiveFilters = state.filters.search || state.filters.universe !== "all" || state.filters.vibe !== "all" || state.filters.favorites;
 
   if (hasActiveFilters) {
     if (filterIndicator) filterIndicator.style.display = "flex";
@@ -539,8 +535,8 @@ export function renderGallery() {
 
       if (state.filters.search) addBadge(`Busca: "${state.filters.search}"`, () => { document.getElementById("searchBar").value = ""; state.filters.search = ""; renderGallery(); });
       if (state.filters.universe !== "all") addBadge(`Uni: ${state.filters.universe}`, () => { state.filters.universe = "all"; renderUniverses(); renderGallery(); });
-      if (state.filters.status !== "all") addBadge(`Status: ${state.filters.status}`, () => { state.filters.status = "all"; document.querySelectorAll("#statusList li").forEach(li => li.classList.remove("active")); const allLi = document.querySelector("#statusList li[data-status='all']"); if (allLi) allLi.classList.add("active"); renderGallery(); });
-      if (state.filters.vibe !== "all") addBadge(`Vibe: ${state.filters.vibe}`, () => { state.filters.vibe = "all"; renderVibes(); renderGallery(); });
+
+      if (state.filters.vibe !== "all") addBadge(`Coleção: ${state.filters.vibe}`, () => { state.filters.vibe = "all"; renderVibes(); renderGallery(); });
       if (state.filters.favorites) addBadge(`Favoritos`, () => { state.filters.favorites = false; const favToggle = document.getElementById("favoritesToggle"); if (favToggle) favToggle.classList.remove("active"); renderGallery(); });
     }
   } else {

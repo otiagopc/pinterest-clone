@@ -30,15 +30,8 @@ export function getYouTubeEmbedUrl(url) {
   return videoId ? `https://www.youtube-nocookie.com/embed/${videoId}` : "";
 }
 
-export function getStatusLabel(status) {
-  switch (status) {
-    case "ideia": return "[○] ideia";
-    case "em progresso": return "[/] em progresso";
-    case "finalizado": return "[x] finalizado";
-    case "arquivado": return "[-] arquivado";
-    default: return "[?] status";
-  }
-}
+
+
 
 export function getUniverseForPin(type) {
   return TYPE_TO_UNIVERSE[type] || "COLD SKETCHES";

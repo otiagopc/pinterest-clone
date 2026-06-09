@@ -12,6 +12,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@300;400;500;600;700&family=Special+Elite&display=swap"
     rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
 
   <link rel="stylesheet" href="css/main.css?v=4" />
 </head>
@@ -38,8 +39,11 @@
     </button>
     <div class="header-left">
       <div class="brand-container">
-        <h1 class="brand-title">INK_&amp;_STATIC_V.01.log</h1>
-        <span class="brand-sub">Mural Visual & Diário Experimental</span>
+        <img src="assets/logo.svg" alt="ink_&amp;_static logo" id="brandLogo" class="brand-logo" />
+        <div class="brand-text">
+          <h1 class="brand-title">INK_&amp;_STATIC_V.01.log</h1>
+          <span class="brand-sub">Mural Visual & Diário Experimental</span>
+        </div>
       </div>
     </div>
 
@@ -79,20 +83,11 @@
         </ul>
       </div>
 
-      <div class="sidebar-section">
-        <h3>STATUS CRIATIVO</h3>
-        <ul id="statusList" class="sidebar-list">
-          <li data-status="all" class="active"><span class="bullet">[⊙]</span> todos</li>
-          <li data-status="ideia"><span class="bullet">[○]</span> ideia</li>
-          <li data-status="em progresso"><span class="bullet">[/]</span> em progresso</li>
-          <li data-status="finalizado"><span class="bullet">[x]</span> finalizado</li>
-          <li data-status="arquivado"><span class="bullet">[-]</span> arquivado</li>
-        </ul>
-      </div>
+
 
       <div class="sidebar-section">
         <div class="sidebar-header">
-          <h3>COLEÇÕES / VIBES</h3>
+          <h3>COLEÇÕES</h3>
           <button id="addCollectionBtn" class="btn-icon" title="Nova Coleção" onclick="toggleNewCollectionInput()">+</button>
         </div>
         <!-- input de nova colecao -->
@@ -167,15 +162,7 @@
               <span class="meta-label">UNIVERSO:</span>
               <span id="detailUniverse" class="meta-value">Midnight Radio</span>
             </div>
-            <div class="meta-item">
-              <span class="meta-label">STATUS:</span>
-              <select id="detailStatusSelect" class="meta-select-input" onchange="updatePinStatus()">
-                <option value="ideia">[○] ideia</option>
-                <option value="em progresso">[/] em progresso</option>
-                <option value="finalizado">[x] finalizado</option>
-                <option value="arquivado">[-] arquivado</option>
-              </select>
-            </div>
+
             <div class="meta-item">
               <span class="meta-label">CRIADO EM:</span>
               <span id="detailDate" class="meta-value">23/05/2026</span>
@@ -192,7 +179,7 @@
 
           <!-- colecoes e vibes -->
           <div class="zine-tags-block">
-            <h4 class="notes-header">COLEÇÕES / VIBES:</h4>
+            <h4 class="notes-header">COLEÇÕES:</h4>
             <div id="detailTags" class="detail-tags-list">
               <!-- tags via js -->
             </div>
@@ -246,7 +233,7 @@
         <div class="form-row">
           <div class="form-group flex-1">
             <label for="createTitle" class="form-label">TÍTULO DO REGISTRO:</label>
-            <input type="text" id="createTitle" required placeholder="Digite um título expressivo..."
+            <input type="text" id="createTitle" placeholder="Digite um título expressivo (opcional)..."
               class="form-input" spellcheck="false">
           </div>
         </div>
@@ -352,15 +339,6 @@
         <!-- status e favorito -->
         <div class="form-row" style="margin-top: 15px;">
           <div class="form-group flex-1">
-            <label for="createStatus" class="form-label">STATUS CRIATIVO:</label>
-            <select id="createStatus" required class="form-input">
-              <option value="ideia">[○] ideia</option>
-              <option value="em progresso" selected>[/] em progresso</option>
-              <option value="finalizado">[x] finalizado</option>
-              <option value="arquivado">[-] arquivado</option>
-            </select>
-          </div>
-          <div class="form-group flex-1">
             <label class="form-label">FAVORITO:</label>
             <label class="checkbox-container">
               <input type="checkbox" id="createFavorite">
@@ -371,7 +349,7 @@
 
         <!-- colecoes e vibes -->
         <div class="form-group">
-          <label class="form-label">COLEÇÕES / VIBES (SELECIONE AS QUE SE APLICAM):</label>
+          <label class="form-label">COLEÇÕES (SELECIONE AS QUE SE APLICAM):</label>
           <div class="tags-checkbox-grid">
             <!-- preenchido via js -->
           </div>

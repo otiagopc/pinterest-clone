@@ -109,11 +109,10 @@ export function handleSubtypeChange(subtype) {
 export function handleCreateSubmit(e) {
   e.preventDefault();
 
-  const title = document.getElementById("createTitle").value.trim();
+  const title = document.getElementById("createTitle").value.trim() || "[Sem título]";
   const subtype = document.getElementById("createSubtype").value;
   const universe = getUniverseForPin(activeCreateFormType);
   const description = document.getElementById("createDescription").value.trim();
-  const status = document.getElementById("createStatus").value;
   const favorite = document.getElementById("createFavorite").checked;
 
   const vibes = [];
@@ -129,7 +128,6 @@ export function handleCreateSubmit(e) {
     title,
     universe,
     description,
-    status,
     favorite,
     vibes,
     createdAt,
@@ -239,7 +237,7 @@ export function renderDetailContent(pin) {
   document.getElementById("detailUniverse").textContent = pin.universe;
   document.getElementById("detailDate").textContent = formatDate(pin.createdAt);
 
-  document.getElementById("detailStatusSelect").value = pin.status;
+
 
   const favBtn = document.getElementById("detailFavoriteBtn");
   const favText = document.getElementById("detailFavoriteText");
@@ -902,16 +900,7 @@ export function toggleDetailFavorite() {
   }
 }
 
-export function updatePinStatus() {
-  if (!state.activeDetailPinId) return;
-  const pin = state.pins.find(p => p.id === state.activeDetailPinId);
-  const selectVal = document.getElementById("detailStatusSelect").value;
-  if (pin) {
-    pin.status = selectVal;
-    saveState();
-    renderGallery();
-  }
-}
+
 
 // Expor no escopo global para eventos inline
 window.openCreateModal = openCreateModal;
@@ -938,4 +927,4 @@ window.forceSavePending = forceSavePending;
 
 window.deletePin = deletePin;
 window.toggleDetailFavorite = toggleDetailFavorite;
-window.updatePinStatus = updatePinStatus;
+

@@ -1,8 +1,8 @@
-# ✦ ink_&_static
+# :: ink_&_static
 
-um mural visual e diário experimental para registrar, arquivar e conectar ideias, atmosferas e ruídos do seu processo criativo. funciona como seu arquivo pessoal estático.
+um mural visual e diário experimental para registrar, arquivar e conectar ideias e processos criativos.
 
-## ✦ o que faz
+## :: o que faz
 
 - **cold sketches [img]**
   guarde imagens de referência, esboços em polaroids ou monte colagens com múltiplos arquivos.
@@ -25,11 +25,11 @@ um mural visual e diário experimental para registrar, arquivar e conectar ideia
 - **armazenamento offline**
   todas as suas mídias e ideias são persistidas localmente no seu navegador via IndexedDB e LocalStorage.
 
-## ✦ tecnologias
+## :: tecnologias
 
 - html5 & css
 - javascript (puro)
 - indexeddb (para armazenar imagens, áudios e vídeos diretamente)
 - vercel (deploy da pagina)
 
-### *um arquivo ruidoso para guardar processos inacabados*
+### *um arquivo pessoal estático com uma estética legal*
