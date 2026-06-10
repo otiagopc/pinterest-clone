@@ -1,0 +1,18 @@
+{
+  "name": "ink & static visual log",
+  "short_name": "ink_&_static",
+  "description": "Mural Visual & Diário Experimental Retro-Zine",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0c0d0d",
+  "theme_color": "#0c0d0d",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./assets/logo_opaque.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
