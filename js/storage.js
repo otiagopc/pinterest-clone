@@ -9,23 +9,21 @@ export const TYPE_TO_UNIVERSE = {
 
 export const TYPE_SUBTYPES = {
   image: ["polaroid"],
-  audio: ["voice", "upload"],
-  text: ["diary", "list", "bookmark"],
+  audio: ["upload"],
+  text: ["diary"],
   video: ["gif", "upload", "youtube"]
 };
 
 export const SUBTYPE_LABELS = {
   polaroid: "Foto Polaroid Única [img]",
-  voice: "Gravar Nota de Voz (Microfone) [rec]",
   upload: "Carregar Arquivo Local (MP3/WAV/MP4) [file]",
   diary: "Nota de Diário datilografada [txt]",
-  list: "Lista de Tarefas interativa [list]",
-  bookmark: "Link de Referência clássico [link]",
   youtube: "Vídeo do YouTube incorporado [yt]",
   gif: "GIF Animado em Loop [gif]"
 };
 
-export const DEFAULT_VIBES = ["ideia", "em-progresso", "finalizado", "arquivado", "nostalgic", "lonely", "rain", "midnight", "dreamy", "noisy", "decay", "album-single"];
+
+export const DEFAULT_VIBES = ["ideia", "em-progresso", "finalizado", "arquivado", "musical", "letra", "sketch", "roteiro", "poesia", "ref-visual", "lembrete", "estudo", "melodia", "beat", "acordes", "pesquisa", "draft"];
 
 export const SVG_PLACEHOLDER = `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'><rect width='100%' height='100%' fill='%230c0d0d'/><rect x='10' y='10' width='380' height='380' fill='none' stroke='%232b2e2e' stroke-width='1'/><line x1='10' y1='10' x2='390' y2='390' stroke='%231b1d1d' stroke-width='1'/><line x1='390' y1='10' x2='10' y2='390' stroke='%231b1d1d' stroke-width='1'/><circle cx='200' cy='200' r='80' fill='none' stroke='%232b2e2e' stroke-width='1' stroke-dasharray='4,4'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='11' fill='%23808383' letter-spacing='2'>[NO_FILE_CONNECTED]</text><text x='50%' y='55%' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='8' fill='%23808383'>SYS_ERR: 404_VOID</text></svg>`;
 
@@ -245,7 +243,6 @@ export function importBackup(jsonData) {
       saveState();
 
       // Chamar renderizadores visuais expostos
-      if (typeof window.renderUniverses === 'function') window.renderUniverses();
       if (typeof window.renderVibes === 'function') window.renderVibes();
       if (typeof window.renderGallery === 'function') window.renderGallery();
       return true;

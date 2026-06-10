@@ -1,7 +1,7 @@
-import { state, DEFAULT_UNIVERSES, MOCK_PINS, mediaStorage, loadData, saveData, saveState } from './storage.js';
-import { renderUniverses, renderVibes, renderFormVibes, setupNewCollectionListener, renderGallery, getFilteredPins } from './gallery.js';
+import { state, DEFAULT_UNIVERSES, DEFAULT_VIBES, MOCK_PINS, mediaStorage, loadData, saveData, saveState } from './storage.js';
+import { renderVibes, renderFormVibes, setupNewCollectionListener, renderGallery, getFilteredPins } from './gallery.js';
 import { initCustomSelects } from './utils.js';
-import { setupImageDragDropZones, setupAudioDragDropZones, setupVideoDragDropZones, setupVoiceRecorder } from './uploads.js';
+import { setupFileDragDropZone } from './uploads.js';
 import { openCreateModal, closeCreateModal, openDetailModal, closeDetailModal, toggleDetailFavorite, deletePin } from './modals.js';
 
 // ----------------------------------------------------
@@ -111,89 +111,28 @@ export function initApp() {
     if (storedCollections) {
       state.collections = storedCollections;
     } else {
-      const initialSeed = ["ideia", "em-progresso", "finalizado", "arquivado", "nostalgic", "lonely", "rain", "midnight", "dreamy", "noisy", "decay", "projeto-zine", "album-single"];
-      const existingPinsVibes = new Set();
-      
-      const storedPinsData = loadData("creative_archive_pins");
-      if (storedPinsData) {
-        try {
-          storedPinsData.forEach(pin => {
-            if (pin.vibes && Array.isArray(pin.vibes)) {
-              pin.vibes.forEach(v => existingPinsVibes.add(v.trim().toLowerCase()));
-            }
-          });
-        } catch (e) {
-          console.error("Erro ao migrar vibes antigas", e);
-        }
-      } else {
-        MOCK_PINS.forEach(pin => {
-          if (pin.vibes) pin.vibes.forEach(v => existingPinsVibes.add(v.trim().toLowerCase()));
-        });
-      }
-
-      initialSeed.forEach(v => existingPinsVibes.add(v));
-      state.collections = Array.from(existingPinsVibes);
-      saveData("creative_archive_collections", state.collections);
-    }
-
-    // Garantir que as coleções de status existam mesmo para usuários antigos
-    const statusCollections = ["ideia", "em-progresso", "finalizado", "arquivado"];
-    let collectionsChanged = false;
-    statusCollections.forEach(sc => {
-      if (!state.collections.includes(sc)) {
-        state.collections.unshift(sc);
-        collectionsChanged = true;
-      }
-    });
-    if (collectionsChanged) {
+      state.collections = [...DEFAULT_VIBES];
       saveData("creative_archive_collections", state.collections);
     }
 
     const storedPins = loadData("creative_archive_pins");
     if (storedPins) {
       state.pins = storedPins;
-      
-      // Migração: converter pin.status em uma entrada em pin.vibes[]
-      let migrated = false;
-      const statusToSlug = {
-        "ideia": "ideia",
-        "em progresso": "em-progresso",
-        "refinando": "em-progresso",
-        "finalizado": "finalizado",
-        "arquivado": "arquivado",
-        "pausado": "arquivado"
-      };
-      state.pins.forEach(pin => {
-        if (pin.status) {
-          const slug = statusToSlug[pin.status] || pin.status.replace(/\s+/g, "-").toLowerCase();
-          if (!pin.vibes) pin.vibes = [];
-          if (!pin.vibes.includes(slug)) {
-            pin.vibes.push(slug);
-          }
-          delete pin.status;
-          migrated = true;
-        }
-      });
-
-      if (migrated) {
-        saveState();
-      }
     } else {
       state.pins = [...MOCK_PINS];
       saveState();
     }
 
-    renderUniverses();
+
+
     renderVibes();
     renderGallery();
     setupEventListeners();
     renderFormVibes();
     
-    // Inicializar drag and drops de criacao
-    setupImageDragDropZones();
-    setupAudioDragDropZones();
-    setupVideoDragDropZones();
-    setupVoiceRecorder();
+    // Inicializar drag and drop unificado de criacao
+    setupFileDragDropZone();
+
 
     initCustomSelects();
     initShortcuts();
@@ -206,34 +145,6 @@ export function initApp() {
 // ESCUTA DE EVENTOS DO DOM
 // ----------------------------------------------------
 export function setupEventListeners() {
-  const menuToggleBtn = document.getElementById("menuToggleBtn");
-  const sidebar = document.querySelector(".sidebar");
-  const sidebarOverlay = document.getElementById("sidebarOverlay");
-
-  if (menuToggleBtn && sidebar && sidebarOverlay) {
-    const toggleMenu = () => {
-      sidebar.classList.toggle("active");
-      sidebarOverlay.classList.toggle("active");
-      menuToggleBtn.classList.toggle("active");
-    };
-
-    menuToggleBtn.onclick = toggleMenu;
-    sidebarOverlay.onclick = toggleMenu;
-
-    // Delegacao de eventos para fechar a sidebar no mobile
-    sidebar.onclick = (e) => {
-      if (e.target.classList.contains("delete-tag-btn")) {
-        return;
-      }
-      const item = e.target.closest(".sidebar-list li, .vibe-tag");
-      if (item && window.innerWidth < 768) {
-        sidebar.classList.remove("active");
-        sidebarOverlay.classList.remove("active");
-        menuToggleBtn.classList.remove("active");
-      }
-    };
-  }
-  
   const searchBar = document.getElementById("searchBar");
   const searchClearBtn = document.getElementById("searchClearBtn");
 
@@ -294,7 +205,7 @@ export function resetAllFilters() {
   const favoritesToggle = document.getElementById("favoritesToggle");
   if (favoritesToggle) favoritesToggle.classList.remove("active");
 
-  renderUniverses();
+
   renderVibes();
   renderGallery();
 }

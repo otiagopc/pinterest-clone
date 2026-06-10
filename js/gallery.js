@@ -1,40 +1,7 @@
 import { state, saveState, saveData, mediaStorage, SVG_PLACEHOLDER } from './storage.js';
-import { getDefaultSubtype, getYouTubeEmbedUrl, limitString, resolveMediaSrc } from './utils.js';
+import { getDefaultSubtype, getYouTubeEmbedUrl, getDomainName, getCleanSiteName, limitString, resolveMediaSrc, renderRichText } from './utils.js';
 
-// ----------------------------------------------------
-// GERENCIADOR DE UNIVERSOS
-// ----------------------------------------------------
-export function renderUniverses() {
-  const ul = document.getElementById("universeList");
-  if (!ul) return;
-  ul.innerHTML = "";
 
-  const liAll = document.createElement("li");
-  liAll.setAttribute("data-univ", "all");
-  liAll.innerHTML = `<span class="bullet">[⊙]</span> TODOS OS REGISTROS`;
-  if (state.filters.universe === "all") liAll.className = "active";
-  liAll.onclick = () => selectUniverse("all");
-  ul.appendChild(liAll);
-
-  state.universes.forEach(uni => {
-    const li = document.createElement("li");
-    li.setAttribute("data-univ", uni);
-    li.innerHTML = `<span class="bullet">[•]</span> ${uni}`;
-    if (state.filters.universe === uni) li.className = "active";
-    li.onclick = () => selectUniverse(uni);
-    ul.appendChild(li);
-  });
-}
-
-export function selectUniverse(uni) {
-  if (state.filters.universe === uni && uni !== "all") {
-    state.filters.universe = "all";
-  } else {
-    state.filters.universe = uni;
-  }
-  renderUniverses();
-  renderGallery();
-}
 
 // ----------------------------------------------------
 // GERENCIADOR DE VIBES / COLEÇÕES
@@ -269,7 +236,7 @@ export function createPinCard(pin) {
       break;
 
     case "audio":
-      const labelText = subtype === "voice" ? "Voz Gravada" : "Áudio Local";
+      const labelText = "Áudio Local";
       body.innerHTML = `
         <div class="cassette-shell">
           <div class="cassette-label">${pin.title}</div>
@@ -306,53 +273,15 @@ export function createPinCard(pin) {
       break;
 
     case "text":
-      if (subtype === "diary") {
-        body.innerHTML = `
-          <div class="text-quote">${pin.textContent || ""}</div>
-          <div class="ripped-edge-bottom"></div>
-        `;
-      } else if (subtype === "list") {
-        const checklistContainer = document.createElement("div");
-        checklistContainer.className = "checklist-container";
-        const listItems = pin.listItems || [];
-        listItems.forEach((item) => {
-          const itemDiv = document.createElement("div");
-          itemDiv.className = `checklist-item ${item.checked ? 'checked' : ''}`;
-          
-          const checkbox = document.createElement("input");
-          checkbox.type = "checkbox";
-          checkbox.checked = item.checked;
-          
-          const textSpan = document.createElement("span");
-          textSpan.textContent = item.text;
-          
-          itemDiv.append(checkbox, textSpan);
-          itemDiv.onclick = (e) => {
-            e.stopPropagation();
-            item.checked = !item.checked;
-            checkbox.checked = item.checked;
-            itemDiv.classList.toggle("checked", item.checked);
-            saveState();
-          };
-          checklistContainer.appendChild(itemDiv);
-        });
-        const ripped = document.createElement("div");
-        ripped.className = "ripped-edge-bottom";
-        checklistContainer.appendChild(ripped);
-        body.appendChild(checklistContainer);
-      } else if (subtype === "bookmark") {
-        body.innerHTML = `
-          <div class="link-card-content">
-            <span class="link-label-title">${pin.linkLabel || "Acessar link"}</span>
-            <p class="link-description">${limitString(pin.description, 80)}</p>
-            <span class="link-url-text">${pin.linkUrl}</span>
-            <a href="${pin.linkUrl}" target="_blank" class="card-link-btn" onclick="event.stopPropagation()">
-              ABRIR SITE EXTERNO
-            </a>
-          </div>
-        `;
-      }
+      body.innerHTML = `
+        <div class="text-quote">${renderRichText(pin.textContent)}</div>
+      `;
+      setupDiaryChecklistEvents(body, pin);
       break;
+
+
+
+
 
     case "video":
       if (subtype === "gif") {
@@ -534,7 +463,7 @@ export function renderGallery() {
       };
 
       if (state.filters.search) addBadge(`Busca: "${state.filters.search}"`, () => { document.getElementById("searchBar").value = ""; state.filters.search = ""; renderGallery(); });
-      if (state.filters.universe !== "all") addBadge(`Uni: ${state.filters.universe}`, () => { state.filters.universe = "all"; renderUniverses(); renderGallery(); });
+
 
       if (state.filters.vibe !== "all") addBadge(`Coleção: ${state.filters.vibe}`, () => { state.filters.vibe = "all"; renderVibes(); renderGallery(); });
       if (state.filters.favorites) addBadge(`Favoritos`, () => { state.filters.favorites = false; const favToggle = document.getElementById("favoritesToggle"); if (favToggle) favToggle.classList.remove("active"); renderGallery(); });
@@ -550,17 +479,100 @@ export function renderGallery() {
     return;
   }
 
-  gallery.style.display = "block";
+  gallery.style.display = "flex";
   if (emptyState) emptyState.style.display = "none";
 
-  filteredPins.forEach(pin => {
-    gallery.appendChild(createPinCard(pin));
+  // Calcular dinamicamente o número de colunas
+  const padding = window.innerWidth >= 600 ? 48 : 32;
+  const galleryWidth = gallery.clientWidth || (window.innerWidth - padding);
+  const targetWidth = 260;
+  const gap = 20;
+  const numCols = Math.min(6, Math.max(1, Math.floor((galleryWidth + gap) / (targetWidth + gap))));
+
+
+  // Criar os contêineres de colunas
+  const colElements = [];
+  for (let i = 0; i < numCols; i++) {
+    const col = document.createElement("div");
+    col.className = "gallery-column";
+    gallery.appendChild(col);
+    colElements.push(col);
+  }
+
+  // Distribuir os pins de forma horizontal-primeiro
+  filteredPins.forEach((pin, index) => {
+    const colIndex = index % numCols;
+    colElements[colIndex].appendChild(createPinCard(pin));
   });
+
+  // Verificar se algum card foi cortado (altura > max-height)
+  setTimeout(() => {
+    gallery.querySelectorAll(".pin").forEach(card => {
+      if (card.scrollHeight > card.clientHeight + 2) {
+        card.classList.add("is-cropped");
+      } else {
+        card.classList.remove("is-cropped");
+      }
+    });
+  }, 50);
 }
 
+
+// Redimensionar galeria ao mudar o tamanho da janela
+let resizeTimeout;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimeout);
+  resizeTimeout = setTimeout(() => {
+    renderGallery();
+  }, 100);
+});
+
+
 // Expor no global para eventos inline
-window.renderUniverses = renderUniverses;
+
 window.renderVibes = renderVibes;
 window.renderFormVibes = renderFormVibes;
 window.toggleNewCollectionInput = toggleNewCollectionInput;
 window.renderGallery = renderGallery;
+
+export function setupDiaryChecklistEvents(container, pin) {
+  const items = container.querySelectorAll(".checklist-item");
+  items.forEach(itemDiv => {
+    const lineIndex = parseInt(itemDiv.dataset.lineIndex, 10);
+    const checkbox = itemDiv.querySelector("input[type='checkbox']");
+    if (!checkbox) return;
+
+    itemDiv.onclick = (e) => {
+      e.stopPropagation();
+
+      const lines = pin.textContent.split("\n");
+      const line = lines[lineIndex];
+      if (line === undefined) return;
+
+      let isChecked = false;
+      let newLine = line;
+
+      const match = line.match(/^(\s*)(\[[ xX]?\])(.*)$/);
+      if (match) {
+        const spacing = match[1];
+        const brackets = match[2];
+        const content = match[3];
+        const newBrackets = (brackets === "[]") ? "[x]" : "[]";
+        newLine = `${spacing}${newBrackets}${content}`;
+        isChecked = (brackets === "[]");
+      }
+
+      lines[lineIndex] = newLine;
+      pin.textContent = lines.join("\n");
+      saveState();
+
+      checkbox.checked = isChecked;
+      itemDiv.classList.toggle("checked", isChecked);
+
+      const detailTextarea = document.getElementById("detailTextContentInput");
+      if (detailTextarea && state.activeDetailPinId === pin.id) {
+        detailTextarea.value = pin.textContent;
+      }
+    };
+  });
+}

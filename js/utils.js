@@ -30,6 +30,79 @@ export function getYouTubeEmbedUrl(url) {
   return videoId ? `https://www.youtube-nocookie.com/embed/${videoId}` : "";
 }
 
+export function getDomainName(url) {
+  if (!url) return "LINK EXTERNO";
+  try {
+    const parsed = new URL(url.trim());
+    return parsed.hostname.replace(/^www\./i, '').toUpperCase();
+  } catch (e) {
+    try {
+      const parsedWithHttps = new URL("https://" + url.trim());
+      return parsedWithHttps.hostname.replace(/^www\./i, '').toUpperCase();
+    } catch (err) {
+      return "LINK EXTERNO";
+    }
+  }
+}
+
+export function getCleanSiteName(url) {
+  if (!url) return "LINK";
+  try {
+    const parsed = new URL(url.trim().startsWith('http') ? url.trim() : 'https://' + url.trim());
+    let host = parsed.hostname.replace(/^www\./i, '');
+    const parts = host.split('.');
+    
+    let mainName = parts[0];
+    if (parts.length > 2 && parts[1].length <= 3) {
+      mainName = parts[0];
+    }
+    
+    const overrides = {
+      "github": "GitHub",
+      "youtube": "YouTube",
+      "twitch": "Twitch",
+      "google": "Google",
+      "wikipedia": "Wikipedia",
+      "reddit": "Reddit",
+      "twitter": "Twitter",
+      "x": "X.com",
+      "instagram": "Instagram",
+      "facebook": "Facebook",
+      "spotify": "Spotify",
+      "pinterest": "Pinterest",
+      "linkedin": "LinkedIn",
+      "stackoverflow": "Stack Overflow",
+      "medium": "Medium",
+      "notion": "Notion",
+      "vercel": "Vercel",
+      "figma": "Figma"
+    };
+    
+    const key = mainName.toLowerCase();
+    if (overrides[key]) {
+      return overrides[key];
+    }
+    
+    return mainName.charAt(0).toUpperCase() + mainName.slice(1);
+  } catch (e) {
+    return "LINK EXTERNO";
+  }
+}
+
+export function fetchLinkTitle(url, callback) {
+  if (!url) return;
+  const cleanUrl = url.trim().startsWith('http') ? url.trim() : 'https://' + url.trim();
+  
+  fetch(`https://api.microlink.io?url=${encodeURIComponent(cleanUrl)}`)
+    .then(res => res.json())
+    .then(json => {
+      if (json && json.status === "success" && json.data && json.data.title) {
+        callback(json.data.title);
+      }
+    })
+    .catch(err => console.warn("Failed to fetch link title:", err));
+}
+
 
 
 
@@ -255,3 +328,74 @@ export function handleFileSelected(file, input, previewElement) {
 // Expor no escopo global
 window.initCustomSelects = initCustomSelects;
 window.syncCustomSelects = syncCustomSelects;
+
+// ----------------------------------------------------
+// REGEX E HELPERS DE DETECÇÃO PARA NOTAS E DIÁRIOS
+// ----------------------------------------------------
+export const URL_REGEX = /https?:\/\/[^\s<>"']+/gi;
+
+export function isUrl(text) {
+  const trimmed = text.trim();
+  return /^https?:\/\/[^\s]+$/i.test(trimmed);
+}
+
+/**
+ * Renderiza texto rico com links inline estilizados.
+ * Links em linhas sozinhas viram cards de link.
+ * Links misturados com texto ficam inline com botão abaixo.
+ */
+export function renderRichText(text) {
+  if (!text) return "";
+  const lines = text.split("\n");
+  let html = "";
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const trimmedLine = line.trim();
+
+    if (!trimmedLine) {
+      html += `<br>`;
+      continue;
+    }
+
+    // Linha começa com prefixo de checklist: [] ou [x]
+    if (trimmedLine.startsWith("[]") || trimmedLine.startsWith("[x]") || trimmedLine.startsWith("[X]")) {
+      const isChecked = trimmedLine.startsWith("[x]") || trimmedLine.startsWith("[X]");
+      const itemText = trimmedLine.replace(/^\[[ xX]?\]\s*/, "");
+      
+      let renderedText = itemText;
+      const urlMatches = itemText.match(URL_REGEX);
+      if (urlMatches && urlMatches.length > 0) {
+        const uniqueUrls = [...new Set(urlMatches)];
+        uniqueUrls.forEach(url => {
+          renderedText = renderedText.replace(url, `<a href="${url}" target="_blank" class="diary-inline-link" onclick="event.stopPropagation()">${url}</a>`);
+        });
+      }
+
+      html += `<div class="checklist-item ${isChecked ? 'checked' : ''}" data-line-index="${i}" style="margin: 4px 0;">`;
+      html += `<input type="checkbox" ${isChecked ? 'checked' : ''} style="cursor: pointer; accent-color: var(--accent-color);">`;
+      html += `<span>${renderedText}</span>`;
+      html += `</div>`;
+      continue;
+    }
+
+    // Linha com texto e/ou links inline
+    const urlMatches = trimmedLine.match(URL_REGEX);
+    if (urlMatches && urlMatches.length > 0) {
+      let rendered = trimmedLine;
+      const uniqueUrls = [...new Set(urlMatches)];
+      uniqueUrls.forEach(url => {
+        rendered = rendered.replace(url, `<a href="${url}" target="_blank" class="diary-inline-link" onclick="event.stopPropagation()">${url}</a>`);
+      });
+      html += `<p class="diary-paragraph">${rendered}</p>`;
+      continue;
+    }
+
+    // Texto puro
+    html += `<p class="diary-paragraph">${trimmedLine}</p>`;
+  }
+
+  return html;
+}
+
+

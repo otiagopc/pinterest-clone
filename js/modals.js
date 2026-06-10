@@ -1,12 +1,32 @@
 import { state, SVG_PLACEHOLDER, TYPE_SUBTYPES, SUBTYPE_LABELS, saveState } from './storage.js';
-import { getUniverseForPin, getDefaultSubtype, getYouTubeEmbedUrl, formatDate, limitString, resolveMediaSrc, initCustomSelects, syncCustomSelects } from './utils.js';
-import { toggleAudioPlayer, stopAllAudio, toggleFavorite, renderGallery } from './gallery.js';
+import { getUniverseForPin, getDefaultSubtype, getYouTubeEmbedUrl, formatDate, limitString, resolveMediaSrc, initCustomSelects, syncCustomSelects, getCleanSiteName, fetchLinkTitle, renderRichText, isUrl } from './utils.js';
+import { toggleAudioPlayer, stopAllAudio, toggleFavorite, renderGallery, setupDiaryChecklistEvents } from './gallery.js';
 import { setupEditImageDragDropZones, setupEditAudioDragDropZones, setupEditVideoDragDropZones } from './uploads.js';
+
+export function detectNoteType(text) {
+  const trimmed = text.trim();
+  if (!trimmed) return { type: "text", subtype: "diary", data: { textContent: "" } };
+
+  const lines = trimmed.split("\n").map(l => l.trim()).filter(Boolean);
+
+  // 1. Linha única com URL de YouTube
+  if (lines.length === 1 && isUrl(lines[0])) {
+    const url = lines[0];
+    if (getYouTubeEmbedUrl(url)) {
+      return { type: "video", subtype: "youtube", data: { linkUrl: url, linkLabel: getCleanSiteName(url) } };
+    }
+  }
+
+  // 3. Texto livre (pode conter links inline e checkboxes [])
+  return { type: "text", subtype: "diary", data: { textContent: trimmed } };
+}
+
+
 
 // ----------------------------------------------------
 // GERENCIADOR DE MODAL DE CRIAÇÃO
 // ----------------------------------------------------
-let activeCreateFormType = "image";
+let activeCreateFormFormat = "file";
 
 export function openCreateModal() {
   const form = document.getElementById("createPinForm");
@@ -20,18 +40,27 @@ export function openCreateModal() {
     delete input.dataset.dbUrl;
   });
 
-  const urls = ["createImageUrl", "createAudioUrl", "createVideoUrl"];
-  urls.forEach(id => {
-    const input = document.getElementById(id);
-    if (input) input.value = "";
-  });
+  const fileUrl = document.getElementById("createFileUrl");
+  if (fileUrl) fileUrl.value = "";
 
-  setCreateFormType("image");
+  // Resetar o estado do checkbox oculto e do botão de favorito
+  const checkbox = document.getElementById("createFavorite");
+  if (checkbox) checkbox.checked = false;
+  
+  const favBtn = document.getElementById("createFavoriteBtn");
+  const favText = document.getElementById("createFavoriteText");
+  if (favBtn && favText) {
+    favBtn.classList.remove("active");
+    favText.textContent = "FAVORITAR";
+  }
+
+  setCreateFormFormat("file");
 
   const modal = document.getElementById("pinCreateModal");
   if (modal) {
     modal.classList.add("active");
     modal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("modal-open");
   }
   syncCustomSelects();
 }
@@ -41,15 +70,16 @@ export function closeCreateModal() {
   if (modal) {
     modal.classList.remove("active");
     modal.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("modal-open");
   }
 }
 
-export function setCreateFormType(type) {
-  activeCreateFormType = type;
+export function setCreateFormFormat(format) {
+  activeCreateFormFormat = format;
 
   document.querySelectorAll(".type-tab").forEach(tab => {
     tab.classList.remove("active");
-    if (tab.getAttribute("data-type") === type) {
+    if (tab.getAttribute("data-format") === format) {
       tab.classList.add("active");
     }
   });
@@ -57,61 +87,18 @@ export function setCreateFormType(type) {
   document.querySelectorAll(".dynamic-input-group").forEach(group => {
     group.style.display = "none";
   });
-  const activeGroup = document.getElementById(`input-group-${type}`);
+  const activeGroup = document.getElementById(`format-group-${format}`);
   if (activeGroup) activeGroup.style.display = "block";
 
-  const subtypeSelect = document.getElementById("createSubtype");
-  if (subtypeSelect) {
-    subtypeSelect.innerHTML = "";
-    const subtypes = TYPE_SUBTYPES[type] || [];
-    subtypes.forEach(sub => {
-      const opt = document.createElement("option");
-      opt.value = sub;
-      opt.textContent = SUBTYPE_LABELS[sub] || sub;
-      subtypeSelect.appendChild(opt);
-    });
-    
-    handleSubtypeChange(subtypes[0]);
-  }
   syncCustomSelects();
 }
 
-export function handleSubtypeChange(subtype) {
-  const activeGroup = document.getElementById(`input-group-${activeCreateFormType}`);
-  if (!activeGroup) return;
 
-  activeGroup.querySelectorAll(".subtype-input-group").forEach(subGroup => {
-    subGroup.style.display = "none";
-  });
-
-  let targetId = "";
-  if (activeCreateFormType === "image") {
-    if (subtype === "polaroid") targetId = "group-image-polaroid";
-  } else if (activeCreateFormType === "audio") {
-    if (subtype === "upload") targetId = "group-audio-upload";
-    else if (subtype === "voice") targetId = "group-audio-voice";
-  } else if (activeCreateFormType === "text") {
-    if (subtype === "diary") targetId = "group-text-diary";
-    else if (subtype === "list") targetId = "group-text-list";
-    else if (subtype === "bookmark") targetId = "group-text-bookmark";
-  } else if (activeCreateFormType === "video") {
-    if (subtype === "gif" || subtype === "upload") targetId = "group-video-upload";
-    else if (subtype === "youtube") targetId = "group-video-youtube";
-  }
-
-  if (targetId) {
-    const targetGroup = document.getElementById(targetId);
-    if (targetGroup) targetGroup.style.display = "block";
-  }
-  syncCustomSelects();
-}
 
 export function handleCreateSubmit(e) {
   e.preventDefault();
 
   const title = document.getElementById("createTitle").value.trim() || "[Sem título]";
-  const subtype = document.getElementById("createSubtype").value;
-  const universe = getUniverseForPin(activeCreateFormType);
   const description = document.getElementById("createDescription").value.trim();
   const favorite = document.getElementById("createFavorite").checked;
 
@@ -123,73 +110,81 @@ export function handleCreateSubmit(e) {
   const id = `reg-${Date.now()}`;
   const createdAt = new Date().toISOString();
 
-  const newPin = {
-    id,
-    title,
-    universe,
-    description,
-    favorite,
-    vibes,
-    createdAt,
-    type: activeCreateFormType,
-    subtype
-  };
+  let resolvedType = "text";
+  let resolvedSubtype = "diary";
+  const newPin = { id, title, description, favorite, vibes, createdAt };
 
-  switch (activeCreateFormType) {
-    case "image":
-      if (subtype === "polaroid") {
-        const fileInput = document.getElementById("imageSingleFileInput");
-        if (fileInput && fileInput.dataset.dbUrl) {
-          newPin.imageUrl = fileInput.dataset.dbUrl;
-        } else {
-          newPin.imageUrl = document.getElementById("createImageUrl").value.trim() || SVG_PLACEHOLDER;
+  if (activeCreateFormFormat === "file") {
+    const fileInput = document.getElementById("fileInput");
+    if (!fileInput || !fileInput.dataset.dbUrl) {
+      alert("Por favor, selecione ou arraste um arquivo de mídia (imagem, vídeo ou áudio).");
+      return;
+    }
+    const fileObj = fileInput.files && fileInput.files[0];
+    const mime = fileObj ? fileObj.type : "";
+    const fileName = fileObj ? fileObj.name.toLowerCase() : "";
+
+    if (mime.startsWith("image/gif") || fileName.endsWith(".gif")) {
+      resolvedType = "video";
+      resolvedSubtype = "gif";
+      newPin.videoUrl = fileInput.dataset.dbUrl;
+    } else if (mime.startsWith("image/")) {
+      resolvedType = "image";
+      resolvedSubtype = "polaroid";
+      newPin.imageUrl = fileInput.dataset.dbUrl;
+    } else if (mime.startsWith("video/")) {
+      resolvedType = "video";
+      resolvedSubtype = "upload";
+      newPin.videoUrl = fileInput.dataset.dbUrl;
+    } else if (mime.startsWith("audio/")) {
+      resolvedType = "audio";
+      resolvedSubtype = "upload";
+      newPin.audioUrl = fileInput.dataset.dbUrl;
+    } else {
+      if (fileName.endsWith(".mp3") || fileName.endsWith(".wav") || fileName.endsWith(".ogg") || fileName.endsWith(".flac")) {
+        resolvedType = "audio";
+        resolvedSubtype = "upload";
+        newPin.audioUrl = fileInput.dataset.dbUrl;
+      } else if (fileName.endsWith(".mp4") || fileName.endsWith(".webm") || fileName.endsWith(".mov")) {
+        resolvedType = "video";
+        resolvedSubtype = "upload";
+        newPin.videoUrl = fileInput.dataset.dbUrl;
+      } else {
+        resolvedType = "image";
+        resolvedSubtype = "polaroid";
+        newPin.imageUrl = fileInput.dataset.dbUrl;
+      }
+    }
+  } else if (activeCreateFormFormat === "note") {
+    const noteText = document.getElementById("createNoteText").value;
+    if (!noteText.trim()) {
+      alert("Por favor, digite o conteúdo da nota (texto, link ou checklist).");
+      return;
+    }
+    const detected = detectNoteType(noteText);
+    resolvedType = detected.type;
+    resolvedSubtype = detected.subtype;
+    Object.assign(newPin, detected.data);
+
+
+    if (resolvedSubtype === "bookmark" && newPin.linkUrl) {
+      const currentPinId = id;
+      fetchLinkTitle(newPin.linkUrl, (fetchedTitle) => {
+        const pinToUpdate = state.pins.find(p => p.id === currentPinId);
+        if (pinToUpdate) {
+          pinToUpdate.linkLabel = fetchedTitle;
+          saveState();
+          renderGallery();
         }
-      }
-      break;
-
-    case "audio":
-      if (subtype === "voice") {
-        newPin.audioUrl = document.getElementById("createAudioUrl").value.trim();
-      } else if (subtype === "upload") {
-        const fileInput = document.getElementById("audioFileInput");
-        if (fileInput && fileInput.dataset.dbUrl) {
-          newPin.audioUrl = fileInput.dataset.dbUrl;
-        } else {
-          newPin.audioUrl = document.getElementById("createAudioUrl").value.trim();
-        }
-      }
-      break;
-
-    case "text":
-      if (subtype === "diary") {
-        newPin.textContent = document.getElementById("createPoemText").value;
-      } else if (subtype === "list") {
-        newPin.listItems = document.getElementById("createListItems").value.split("\n")
-          .map(item => item.trim())
-          .filter(Boolean)
-          .map(item => ({ text: item, checked: false }));
-      } else if (subtype === "bookmark") {
-        newPin.linkUrl = document.getElementById("createLinkUrlText").value.trim() || "https://google.com";
-        newPin.linkLabel = title;
-      }
-      break;
-
-    case "video":
-      if (subtype === "gif" || subtype === "upload") {
-        const fileInput = document.getElementById("videoFileInput");
-        if (fileInput && fileInput.dataset.dbUrl) {
-          newPin.videoUrl = fileInput.dataset.dbUrl;
-        } else {
-          newPin.videoUrl = document.getElementById("createVideoUrl").value.trim();
-        }
-      } else if (subtype === "youtube") {
-        newPin.linkUrl = document.getElementById("createLinkUrlVideo").value.trim() || "https://google.com";
-        newPin.linkLabel = title;
-      }
-      break;
+      });
+    }
   }
 
-  state.pins.unshift(newPin); 
+  newPin.type = resolvedType;
+  newPin.subtype = resolvedSubtype;
+  newPin.universe = getUniverseForPin(resolvedType);
+
+  state.pins.unshift(newPin);
   saveState();
 
   closeCreateModal();
@@ -211,6 +206,7 @@ export function openDetailModal(id) {
   if (modal) {
     modal.classList.add("active");
     modal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("modal-open");
   }
 }
 
@@ -220,6 +216,7 @@ export function closeDetailModal() {
   if (modal) {
     modal.classList.remove("active");
     modal.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("modal-open");
   }
   state.activeDetailPinId = null;
 }
@@ -330,7 +327,7 @@ export function renderMedia(pin, mediaContainer) {
 
     case "audio":
       {
-        const labelText = subtype === "voice" ? "Voz Gravada" : "Áudio Local";
+        const labelText = "Áudio Local";
         mediaContainer.innerHTML = `
           <div style="text-align: center; color: var(--text-main); font-family: var(--font-mono); width: 100%; max-width: 320px; display: flex; flex-direction: column; align-items: center; gap: 15px;">
             <div class="cassette-shell" style="border: 2px solid #555; background: #121212; padding: 20px 10px; width: 100%;">
@@ -345,17 +342,7 @@ export function renderMedia(pin, mediaContainer) {
               ${labelText.toUpperCase()}
             </div>
 
-            ${subtype === 'voice' ? `
-              <div class="edit-media-group" style="width: 100%;">
-                <label class="form-label">REGRAVAR NOTA DE VOZ (MÁX 15 SEG):</label>
-                <div class="voice-recorder-ui">
-                  <button type="button" id="editVoiceRecBtn" class="btn-create" style="width: 100%;">[🎙️ GRAVAR NOTA DE VOZ]</button>
-                  <div id="editVoiceRecStatus" style="font-family: var(--font-mono); font-size: 0.7rem; text-align: center; color: var(--text-muted); margin-top: 8px;">PRONTO PARA GRAVAR</div>
-                </div>
-                <input type="hidden" id="editAudioUrl" value="${pin.audioUrl || ''}">
-              </div>
-            ` : `
-              <div class="edit-media-group" style="width: 100%;">
+            <div class="edit-media-group" style="width: 100%;">
                 <label class="form-label">ALTERAR ARQUIVO DE ÁUDIO (MP3/WAV):</label>
                 <div class="drag-drop-zone" id="editAudioDropZone">
                   <span class="drag-drop-text">[ARRASTE UM NOVO ÁUDIO OU CLIQUE]</span>
@@ -364,7 +351,6 @@ export function renderMedia(pin, mediaContainer) {
                 </div>
                 <input type="hidden" id="editAudioUrl" value="${pin.audioUrl || ''}">
               </div>
-            `}
           </div>
         `;
 
@@ -413,47 +399,19 @@ export function renderMedia(pin, mediaContainer) {
       break;
 
     case "text":
-      if (subtype === "diary") {
-        mediaContainer.innerHTML = `
-          <div class="detail-text-scrap-container" style="width: 100%;">
-            <textarea class="detail-text-scrap typewriter-input" id="detailTextContentInput" rows="10" style="font-family: var(--font-mono); font-size: 1.05rem; outline: none; border: 1px solid var(--border-color);" placeholder="Escreva o diário aqui..." oninput="autoSaveTextContent(this.value); autoGrowTextarea(this)" spellcheck="false">${pin.textContent || ''}</textarea>
-          </div>
-        `;
-        const textarea = mediaContainer.querySelector("#detailTextContentInput");
-        if (textarea) {
-          setTimeout(() => {
-            autoGrowTextarea(textarea);
-          }, 0);
-        }
-      } else if (subtype === "list") {
-        mediaContainer.innerHTML = `
-          <div class="detail-text-scrap-container" style="width: 100%;">
-            <div class="detail-text-scrap interactive-checklist" id="detailChecklistEditor"></div>
-          </div>
-        `;
-        const checklistEditor = mediaContainer.querySelector("#detailChecklistEditor");
-        if (checklistEditor) {
-          renderInteractiveChecklist(pin, checklistEditor);
-        }
-      } else if (subtype === "bookmark") {
-        mediaContainer.innerHTML = `
-          <div class="detail-link-scrap" style="width: 100%;">
-            <h4 class="notes-header">REFERÊNCIA EXTERNA</h4>
-            <a id="detailLinkOpenBtn" href="${pin.linkUrl}" target="_blank" class="btn-link-action">
-              ABRIR SITE EXTERNO
-            </a>
-            <input type="url" id="detailLinkUrlInput" class="typewriter-input" value="${pin.linkUrl || ''}" placeholder="https://exemplo.com" oninput="autoSaveLinkUrl(this.value)" style="text-align: center; font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); width: 100%; border: none; border-bottom: 1px dashed var(--border-color); outline: none; background: transparent; padding: 4px 0;" spellcheck="false">
-          </div>
-        `;
-
-        window.refreshMediaPreview = (activePin) => {
-          const openBtn = mediaContainer.querySelector("#detailLinkOpenBtn");
-          if (openBtn) {
-            openBtn.href = activePin.linkUrl;
-          }
-        };
+      mediaContainer.innerHTML = `
+        <div class="detail-text-scrap-container" style="width: 100%;">
+          <textarea class="detail-text-scrap typewriter-input" id="detailTextContentInput" rows="10" style="font-family: var(--font-mono); font-size: 1.05rem; outline: none; border: 1px solid var(--border-color);" placeholder="Escreva o diário aqui..." oninput="autoSaveTextContent(this.value); autoGrowTextarea(this)" spellcheck="false">${pin.textContent || ''}</textarea>
+        </div>
+      `;
+      const textarea = mediaContainer.querySelector("#detailTextContentInput");
+      if (textarea) {
+        setTimeout(() => {
+          autoGrowTextarea(textarea);
+        }, 0);
       }
       break;
+
 
     case "video":
       if (subtype === "gif" || subtype === "upload") {
@@ -546,133 +504,6 @@ export function autoGrowTextarea(el) {
   el.style.height = newHeight + 'px';
 }
 
-export function renderInteractiveChecklist(pin, container) {
-  if (!pin.listItems || pin.listItems.length === 0) {
-    pin.listItems = [{ text: "", checked: false }];
-  }
-
-  container.innerHTML = "";
-
-  pin.listItems.forEach((item, index) => {
-    const itemRow = document.createElement("div");
-    itemRow.className = "checklist-edit-item";
-    itemRow.dataset.index = index;
-
-    const checkbox = document.createElement("input");
-    checkbox.type = "checkbox";
-    checkbox.checked = item.checked;
-    checkbox.className = "checklist-item-cb";
-    checkbox.onchange = (e) => {
-      item.checked = e.target.checked;
-      saveState();
-      updateCardDOM(pin);
-    };
-
-    const input = document.createElement("input");
-    input.type = "text";
-    input.className = "checklist-item-input typewriter-input";
-    input.value = item.text;
-    input.placeholder = "";
-    input.spellcheck = false;
-
-    input.oninput = (e) => {
-      item.text = e.target.value;
-      queueAutoSave(pin);
-    };
-
-    input.onkeydown = (e) => {
-      const cursorPosition = input.selectionStart;
-
-      if (e.key === "Enter") {
-        e.preventDefault();
-        
-        const currentText = input.value;
-        const textBeforeCursor = currentText.substring(0, cursorPosition);
-        const textAfterCursor = currentText.substring(cursorPosition);
-
-        item.text = textBeforeCursor;
-        input.value = textBeforeCursor;
-
-        const newItem = { text: textAfterCursor, checked: false };
-        pin.listItems.splice(index + 1, 0, newItem);
-        
-        saveState();
-        updateCardDOM(pin);
-
-        renderInteractiveChecklist(pin, container);
-
-        const rows = container.querySelectorAll(".checklist-edit-item");
-        const nextRow = rows[index + 1];
-        if (nextRow) {
-          const nextInput = nextRow.querySelector(".checklist-item-input");
-          if (nextInput) {
-            nextInput.focus();
-            nextInput.setSelectionRange(0, 0);
-          }
-        }
-      } else if (e.key === "Backspace") {
-        if (cursorPosition === 0) {
-          e.preventDefault();
-
-          if (index > 0) {
-            const prevItem = pin.listItems[index - 1];
-            const originalPrevTextLength = prevItem.text.length;
-
-            prevItem.text += item.text;
-
-            pin.listItems.splice(index, 1);
-
-            saveState();
-            updateCardDOM(pin);
-
-            renderInteractiveChecklist(pin, container);
-
-            const rows = container.querySelectorAll(".checklist-edit-item");
-            const prevRow = rows[index - 1];
-            if (prevRow) {
-              const prevInput = prevRow.querySelector(".checklist-item-input");
-              if (prevInput) {
-                prevInput.focus();
-                prevInput.setSelectionRange(originalPrevTextLength, originalPrevTextLength);
-              }
-            }
-          }
-        }
-      } else if (e.key === "ArrowUp") {
-        if (index > 0) {
-          e.preventDefault();
-          const rows = container.querySelectorAll(".checklist-edit-item");
-          const prevRow = rows[index - 1];
-          if (prevRow) {
-            const prevInput = prevRow.querySelector(".checklist-item-input");
-            if (prevInput) {
-              prevInput.focus();
-              const newPos = Math.min(cursorPosition, prevInput.value.length);
-              prevInput.setSelectionRange(newPos, newPos);
-            }
-          }
-        }
-      } else if (e.key === "ArrowDown") {
-        if (index < pin.listItems.length - 1) {
-          e.preventDefault();
-          const rows = container.querySelectorAll(".checklist-edit-item");
-          const nextRow = rows[index + 1];
-          if (nextRow) {
-            const nextInput = nextRow.querySelector(".checklist-item-input");
-            if (nextInput) {
-              nextInput.focus();
-              const newPos = Math.min(cursorPosition, nextInput.value.length);
-              nextInput.setSelectionRange(newPos, newPos);
-            }
-          }
-        }
-      }
-    };
-
-    itemRow.append(checkbox, input);
-    container.appendChild(itemRow);
-  });
-}
 
 // ----------------------------------------------------
 // EDITOR INTERNO E SALVAMENTO AUTOMÁTICO (DEBOUNCE)
@@ -714,10 +545,6 @@ export function updateCardDOM(pin) {
     titleEl.textContent = pin.title;
   }
 
-  const descEl = card.querySelector(".link-description");
-  if (descEl) {
-    descEl.textContent = limitString(pin.description, 80);
-  }
 
   const tagsPrevEl = card.querySelector(".pin-tags-preview");
   if (tagsPrevEl) {
@@ -734,61 +561,21 @@ export function updateCardDOM(pin) {
 
   const quoteEl = card.querySelector(".text-quote");
   if (quoteEl) {
-    quoteEl.textContent = pin.textContent || "";
+    quoteEl.innerHTML = renderRichText(pin.textContent);
+    setupDiaryChecklistEvents(card, pin);
   }
 
-  const urlEl = card.querySelector(".link-url-text");
-  if (urlEl) {
-    urlEl.textContent = pin.linkUrl || "";
-  }
-  const labelEl = card.querySelector(".link-label-title");
-  if (labelEl) {
-    labelEl.textContent = pin.title || "Acessar link";
-  }
-  const cardBtn = card.querySelector(".card-link-btn");
-  if (cardBtn) {
-    cardBtn.href = pin.linkUrl || "";
-  }
-
-  const checklistContainer = card.querySelector(".checklist-container");
-  if (checklistContainer) {
-    const oldItems = checklistContainer.querySelectorAll(".checklist-item");
-    oldItems.forEach(el => el.remove());
-    
-    const rippedEdge = checklistContainer.querySelector(".ripped-edge-bottom");
-    const listItems = pin.listItems || [];
-    listItems.forEach(item => {
-      const itemDiv = document.createElement("div");
-      itemDiv.className = `checklist-item ${item.checked ? 'checked' : ''}`;
-      
-      const checkbox = document.createElement("input");
-      checkbox.type = "checkbox";
-      checkbox.checked = item.checked;
-      
-      const textSpan = document.createElement("span");
-      textSpan.textContent = item.text;
-      
-      itemDiv.append(checkbox, textSpan);
-      itemDiv.onclick = (e) => {
-        e.stopPropagation();
-        item.checked = !item.checked;
-        checkbox.checked = item.checked;
-        itemDiv.classList.toggle("checked", item.checked);
-        saveState();
-        const detailCB = document.querySelector(`#detailChecklistEditor .checklist-edit-item[data-index="${listItems.indexOf(item)}"] .checklist-item-cb`);
-        if (detailCB) {
-          detailCB.checked = item.checked;
-        }
-      };
-      
-      if (rippedEdge) {
-        checklistContainer.insertBefore(itemDiv, rippedEdge);
-      } else {
-        checklistContainer.appendChild(itemDiv);
-      }
-    });
-  }
+  // Verificar se o card ficou cortado (altura > max-height) após a atualização
+  setTimeout(() => {
+    if (card.scrollHeight > card.clientHeight + 2) {
+      card.classList.add("is-cropped");
+    } else {
+      card.classList.remove("is-cropped");
+    }
+  }, 50);
 }
+
+
 
 export function autoSaveDetailTitle(value) {
   if (!state.activeDetailPinId) return;
@@ -828,28 +615,6 @@ export function autoSaveTextContent(value) {
   queueAutoSave(pin);
 }
 
-export function autoSaveListItems(value) {
-  if (!state.activeDetailPinId) return;
-  const pin = state.pins.find(p => p.id === state.activeDetailPinId);
-  if (!pin) return;
-
-  pin.listItems = value.split("\n")
-    .map(item => item.trim())
-    .filter(Boolean)
-    .map(item => {
-      const oldItem = pin.listItems && pin.listItems.find(i => i.text === item);
-      return {
-        text: item,
-        checked: oldItem ? oldItem.checked : false
-      };
-    });
-  
-  queueAutoSave(pin);
-  
-  if (typeof window.refreshChecklistDisplay === 'function') {
-    window.refreshChecklistDisplay(pin);
-  }
-}
 
 export function autoSaveLinkUrl(value) {
   if (!state.activeDetailPinId) return;
@@ -900,13 +665,29 @@ export function toggleDetailFavorite() {
   }
 }
 
+export function toggleCreateFavorite() {
+  const checkbox = document.getElementById("createFavorite");
+  const favBtn = document.getElementById("createFavoriteBtn");
+  const favText = document.getElementById("createFavoriteText");
+  if (!checkbox || !favBtn || !favText) return;
+
+  checkbox.checked = !checkbox.checked;
+  if (checkbox.checked) {
+    favBtn.classList.add("active");
+    favText.textContent = "FAVORITADO";
+  } else {
+    favBtn.classList.remove("active");
+    favText.textContent = "FAVORITAR";
+  }
+}
+
 
 
 // Expor no escopo global para eventos inline
 window.openCreateModal = openCreateModal;
 window.closeCreateModal = closeCreateModal;
-window.setCreateFormType = setCreateFormType;
-window.handleSubtypeChange = handleSubtypeChange;
+window.setCreateFormFormat = setCreateFormFormat;
+
 window.handleCreateSubmit = handleCreateSubmit;
 
 window.openDetailModal = openDetailModal;
@@ -915,16 +696,15 @@ window.setupDetailModal = setupDetailModal;
 
 window.renderDetailContent = renderDetailContent;
 window.autoGrowTextarea = autoGrowTextarea;
-window.renderInteractiveChecklist = renderInteractiveChecklist;
 
 window.autoSaveDetailTitle = autoSaveDetailTitle;
 window.autoSaveDetailDescription = autoSaveDetailDescription;
 window.autoSaveDetailVibes = autoSaveDetailVibes;
 window.autoSaveTextContent = autoSaveTextContent;
-window.autoSaveListItems = autoSaveListItems;
 window.autoSaveLinkUrl = autoSaveLinkUrl;
 window.forceSavePending = forceSavePending;
 
 window.deletePin = deletePin;
 window.toggleDetailFavorite = toggleDetailFavorite;
+window.toggleCreateFavorite = toggleCreateFavorite;
 

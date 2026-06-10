@@ -1,15 +1,18 @@
-/* grid masonry */
 .gallery {
-  column-width: 100%;
-  column-gap: 20px;
+  display: flex;
+  flex-direction: row;
+  gap: 20px;
   width: 100%;
+  align-items: flex-start;
 }
 
-@media (min-width: 600px) {
-  .gallery {
-    column-width: 260px;
-  }
+.gallery-column {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
+
 
 /* estado vazio */
 .empty-state {
@@ -105,6 +108,8 @@
   break-inside: avoid;
   margin-bottom: 24px;
   padding-top: 8px;
+  container-type: inline-size;
+  position: relative;
 }
 
 /* container do pin */
@@ -117,24 +122,98 @@
   display: flex;
   flex-direction: column;
   cursor: pointer;
+  max-height: 200cqw;
+  overflow: hidden;
 }
 
+
 .pin:hover {
-  transform: translate(-3px, -3px);
   box-shadow: 7px 7px 0 var(--shadow-color);
   border-color: var(--text-muted);
 }
+
 
 /* favorito */
 .pin.is-favorite {
   border-color: rgba(230, 57, 70, 0.4);
 }
 
-/* fita adesiva */
-.pin::before {
+/* efeito de card cortado (ripped paper edge) */
+.pin.is-cropped::after {
   content: "";
   position: absolute;
-  top: -8px;
+  bottom: -1px;
+  left: -1px;
+  right: -1px;
+  height: 24px;
+  background-color: var(--bg-color);
+  z-index: 20;
+  pointer-events: none;
+  
+  /* Borda rasgada (clip-path irregular) */
+  clip-path: polygon(
+    0% 100%,
+    100% 100%,
+    100% 30%,
+    97% 10%,
+    94% 45%,
+    91% 15%,
+    88% 50%,
+    85% 20%,
+    82% 40%,
+    79% 10%,
+    76% 45%,
+    73% 20%,
+    70% 50%,
+    67% 15%,
+    64% 40%,
+    61% 10%,
+    58% 45%,
+    55% 15%,
+    52% 50%,
+    49% 20%,
+    46% 40%,
+    43% 10%,
+    40% 45%,
+    37% 15%,
+    34% 50%,
+    31% 25%,
+    28% 40%,
+    25% 10%,
+    22% 45%,
+    19% 15%,
+    16% 40%,
+    13% 10%,
+    10% 50%,
+    7% 20%,
+    4% 45%,
+    0% 15%
+  );
+  
+  /* Borda creme de alto contraste seguindo o rasgado com sombra de profundidade */
+  filter: drop-shadow(0 -2px 0 var(--accent-color)) drop-shadow(0 -4px 0 rgba(0, 0, 0, 0.5));
+}
+
+.pin.is-cropped:hover::after {
+  filter: drop-shadow(0 -2px 0 var(--text-main)) drop-shadow(0 -4px 0 rgba(0, 0, 0, 0.6));
+}
+
+.pin.is-cropped.is-favorite::after {
+  filter: drop-shadow(0 -2px 0 var(--heart-active)) drop-shadow(0 -4px 0 rgba(0, 0, 0, 0.5));
+}
+
+.pin.is-cropped.is-favorite:hover::after {
+  filter: drop-shadow(0 -2px 0 #ff5a66) drop-shadow(0 -4px 0 rgba(0, 0, 0, 0.6));
+}
+
+
+
+
+/* fita adesiva */
+.pin-wrapper::before {
+  content: "";
+  position: absolute;
+  top: 0;
   left: 50%;
   transform: translateX(-50%) rotate(-3deg);
   width: 70px;
@@ -210,8 +289,6 @@
   color: var(--text-main);
 }
 
-
-
 .pin-meta-row {
   display: flex;
   justify-content: space-between;
@@ -219,16 +296,11 @@
   gap: 10px;
 }
 
-
-
-
 .pin-tags-preview {
   display: flex;
   gap: 4px;
   overflow: hidden;
   white-space: nowrap;
-  mask-image: linear-gradient(to right, #000 70%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to right, #000 70%, transparent 100%);
 }
 
 .pin-tag-inline {
@@ -404,17 +476,8 @@
   border-bottom: 1px solid var(--border-color);
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   position: relative;
-}
-
-.ripped-edge-bottom {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 4px;
-  background: repeating-linear-gradient(45deg, var(--border-color), var(--border-color) 4px, transparent 4px, transparent 8px);
 }
 
 .text-quote {
@@ -425,15 +488,6 @@
   text-align: left;
   white-space: pre-wrap;
   word-wrap: break-word;
-}
-
-.checklist-container {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  text-align: left;
-  background-color: transparent;
-  width: 100%;
 }
 
 .checklist-item {
@@ -458,79 +512,6 @@
   color: var(--text-muted);
 }
 
-/* tipo link */
-.pin-text.pin-bookmark .pin-body {
-  padding: 16px;
-  background-color: var(--panel-bg);
-  background-image: none;
-  border-bottom: 1px solid var(--border-color);
-  min-height: 120px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-.link-card-content {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.link-label-title {
-  font-family: var(--font-sans);
-  font-weight: bold;
-  font-size: 0.9rem;
-  text-transform: uppercase;
-  color: var(--text-main);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.link-description {
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  line-height: 1.4;
-}
-
-.link-url-text {
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  color: var(--accent-color);
-  word-break: break-all;
-  margin-top: 4px;
-}
-
-.card-link-btn {
-  display: block;
-  text-decoration: none;
-  text-align: center;
-  background-color: var(--accent-color);
-  color: var(--accent-contrast);
-  border: 1px solid var(--accent-color);
-  padding: 6px 10px;
-  font-family: var(--font-mono);
-  font-weight: bold;
-  font-size: 0.7rem;
-  letter-spacing: 0.5px;
-  cursor: pointer;
-  transition: var(--transition-fast);
-  box-shadow: 2px 2px 0 var(--shadow-color);
-  margin-top: 8px;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.card-link-btn:hover {
-  background-color: transparent;
-  color: var(--accent-color);
-  transform: translate(-1px, -1px);
-  box-shadow: 3px 3px 0 var(--shadow-color);
-}
-
-.card-link-btn:active {
-  transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0 var(--shadow-color);
-}
 
 .youtube-embed-container {
   position: relative;
@@ -571,7 +552,6 @@
 
 .crt-frame {
   width: 100%;
-  height: 100%;
   position: relative;
   box-shadow: inset 0 0 30px rgba(0, 0, 0, 1);
 }
@@ -666,24 +646,29 @@
   border: 1px solid var(--border-color);
 }
 
-
-
-/* gravacao de audio */
-.voice-recorder-ui {
-  padding: 16px;
-  border: 1px dashed var(--border-color);
-  background-color: rgba(255, 0, 0, 0.02);
+/* Links ricos em cards de diário [txt] */
+.diary-paragraph {
+  margin: 0 0 10px 0;
+  line-height: 1.5;
 }
 
-.voice-recording-dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  background-color: red;
-  border-radius: 50%;
-  margin-right: 6px;
-  animation: pulse 1s infinite alternate;
+.diary-paragraph:last-child {
+  margin-bottom: 0;
 }
+
+.diary-inline-link {
+  color: var(--accent-color);
+  text-decoration: underline;
+  word-break: break-all;
+  cursor: pointer;
+}
+
+.diary-inline-link:hover {
+  filter: brightness(1.2);
+}
+
+
+
 
 
 
